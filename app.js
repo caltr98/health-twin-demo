@@ -228,6 +228,7 @@ function explain() {
 
 function applyCommand(parsed) {
   if (parsed.type === "protect") { byId("protected-day").value=String(parsed.day); return setPolicy(); }
+  if (parsed.type === "limit") { byId("limit").value=String(parsed.limit); return setPolicy(); }
   if (parsed.type === "average") return runRequest(parsed.days);
   if (parsed.type === "why") return explain();
   return say(currentSpeaker(), parsed.type==="error" ? parsed.message : TwinAssistant.help(role()));
@@ -236,7 +237,15 @@ function applyCommand(parsed) {
 function submitText(text) {
   if (!text.trim()) return say("Assistant desk","Enter a command or choose one below.");
   say("You",text);
-  return TwinAgentCards.send(role(), text, applyCommand);
+  return TwinAgentCards.send(role(), text, applyChatCommand);
+}
+
+function applyChatCommand(parsed) {
+  const reply = applyCommand(parsed);
+  if (parsed.type === "protect" || parsed.type === "limit") {
+    reportAction("chat-policy", {type:parsed.type, day:protectedDay(), limit:threshold()});
+  }
+  return reply;
 }
 
 function promptButton(prompt) {
@@ -255,7 +264,12 @@ function quickActions() {
   for (const button of suggestions.children) button.disabled = !patient && !verifiedWallet;
   const canOffer = !patient && latest?.result.alternative && selectedPolicyUnchanged();
   byId("offer")?.replaceChildren(...(canOffer ? [alternativeButton()] : []));
-  byId("command").placeholder = role()==="patient" ? "Protect Wednesday" : "Average Mon through Fri";
+  updateCommandHint();
+}
+
+function updateCommandHint() {
+  const suggested = document.querySelector("#guide-patient-actions:not([hidden]) button:not([hidden])");
+  byId("command").placeholder = suggested?.textContent ?? (role() === "patient" ? "Protect Wednesday" : "Average Mon through Fri");
 }
 
 function selectedPolicyUnchanged() {

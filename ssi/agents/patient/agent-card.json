@@ -29,6 +29,19 @@
       ]
     },
     {
+      "id": "set-guessing-limit",
+      "name": "Set the guessing limit",
+      "description": "Choose the maximum permitted chance of guessing the protected reading.",
+      "tags": [
+        "policy",
+        "privacy"
+      ],
+      "examples": [
+        "Set my guessing limit to 50%",
+        "Set my guessing limit to 60%"
+      ]
+    },
+    {
       "id": "explain-decision",
       "name": "Explain the last decision",
       "description": "Explain an approval or refusal using the policy in force for that request.",

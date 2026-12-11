@@ -15,7 +15,7 @@
 .guide-hint strong { display: block; font-size: .95rem; }
 .guide-hint p { grid-column: 1 / -1; margin: 0; font-size: .88rem; line-height: 1.4; }
 .guide-controls { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.guide-controls [hidden], #guide-patient-actions[hidden], #guide-patient-actions [hidden] { display: none; }
+#suggestions[hidden], .guide-controls [hidden], #guide-patient-actions[hidden], #guide-patient-actions [hidden] { display: none; }
 .guide-controls [data-guide="ok"] { min-width: 5em; margin-left: auto; }
 #guide-patient-actions { margin-block: 12px; }
 .guide-evidence { position: relative; z-index: 4; background: var(--surface); border-radius: 4px; }

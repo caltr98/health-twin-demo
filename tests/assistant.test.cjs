@@ -33,3 +33,15 @@ test("strict threshold equality is described as a refusal", () => {
   assert.match(assistant.reply(session.request([0,1,2,3]),6,limit),/at or above/);
 });
 
+
+
+test("only patient commands can select either supported guessing limit", () => {
+  for (const [percent, limit] of [[50, 0.5], [60, 0.6]]) {
+    const prompt = "Set my guessing limit to " + percent + "%";
+    assert.deepEqual(assistant.parse(prompt, "patient"), {type:"limit", limit});
+    assert.equal(assistant.parse(prompt, "clinician").type, "error");
+  }
+  for (const value of ["55%", "-50%", ".50%", "50.5%", "60", "50% and 60%", "50% and protect Sunday"]) {
+    assert.equal(assistant.parse("Set my guessing limit to "+value, "patient").type, "error");
+  }
+});

@@ -16,6 +16,10 @@
         id: "protect-day", name: "Protect a day",
         description: "Set the weekday whose heart-rate reading the twin should protect.",
         tags: ["policy"], examples: ["Protect Wednesday"]
+      }, {
+        id: "set-guessing-limit", name: "Set the guessing limit",
+        description: "Choose the maximum permitted chance of guessing the protected reading.",
+        tags: ["policy", "privacy"], examples: ["Set my guessing limit to 50%", "Set my guessing limit to 60%"]
       }, explain]
     },
     clinician: {

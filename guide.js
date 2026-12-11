@@ -26,8 +26,8 @@
 
   const steps = {
     wallet: ["Your wallet", "These are your readings", "Each point is a daily heart rate. Open Wearable credentials to see which device signed a reading. Your clinician wants a weekly average. Choose OK when you’re ready to protect Sunday."],
-    day: ["Your policy", "Choose Sunday as your protected day", "Tell your assistant which reading to protect. In this example you want to keep Sunday private when you share averages."],
-    limit: ["Your policy", "Set your guessing limit", "Choose how likely someone may be to guess your Sunday reading within two beats per minute. Apply 50% for this example."],
+    day: ["Your policy", "Choose Sunday as your protected day", "Send “Protect Sunday” to your patient assistant. Use the suggested message or type it in the chat."],
+    limit: ["Your policy", "Set your guessing limit", "Tell your assistant “Set my guessing limit to 50%”. This limit applies to a guess within two beats per minute of Sunday’s reading."],
     policy: ["Your policy", "Your assistant has saved your choices", () => `Your rule is to share an average only if the modeled chance of guessing your ${fullNames[protectedDay()]} reading within ±2 bpm stays below ${percent(threshold())}. Earlier answers count in every check.`],
     handover: ["Hand over", "Let the clinician ask", "Your policy is in place. Hand over to the clinician’s agent when you are ready to try the first request."],
     week: ["Clinician’s request", "Request the full week", "The clinician wants one average for routine follow-up. Ask the twin for Monday through Sunday."],
@@ -40,7 +40,7 @@
     reset: ["Your existing history", "This example needs a fresh week", "Earlier disclosures change what the twin can share. Choose Reset simulation to clear this session and restart the example, or close the tutorial to keep your history."]
   };
   const checkpoints = {wallet:"day", policy:"handover", weekly:"six", refusal:"four", approved:"ledger"};
-  const patientActions = {day:"guide-protect-sunday", limit:"guide-limit-50", handover:"role-switch"};
+  const patientActions = {day:"guide-protect-sunday", limit:"guide-limit-50"};
   const requests = {week:"quick-week", six:"quick-six", four:"quick-counteroffer"};
   const results = {week:"weekly", six:"refusal", four:"approved"};
   const windows = {week:"0,1,2,3,4,5,6", six:"0,1,2,3,4,5", four:"0,1,2,3"};
@@ -77,7 +77,9 @@
 
   function showPatientAction(buttonId) {
     actions.hidden = !buttonId;
+    byId("suggestions").hidden = Boolean(buttonId);
     for (const button of actions.querySelectorAll("button")) button.hidden = button.id !== buttonId;
+    updateCommandHint();
   }
 
   function unmark() {
@@ -122,11 +124,14 @@
 
   function placeStep() {
     if (stage === "handover") return place(byId("role-switch"), byId("role-switch"));
-    if (patientActions[stage]) return place(actions, byId(patientActions[stage]));
+    if (patientActions[stage]) return place(actions, byId(patientActions[stage]), [byId("chat-form"), byId("messages")]);
     if (requests[stage]) return place(byId(requests[stage]).parentElement, byId(requests[stage]));
     if (stage === "ledger") return place(byId("log"), close, ledgerEvidence());
     if (stage === "reset") return place(document.querySelector("main"), byId("reset"));
-    if (stage === "policy") return place(document.querySelector(".policy"), ok, [document.querySelector(".settings")], true);
+    if (stage === "policy") {
+      const confirmation = byId("messages").lastElementChild;
+      return place(confirmation, ok, [confirmation], true);
+    }
     if (stage === "wallet") return place(byId("ssi-wallet"), ok, [byId("plot"), byId("ssi-wallet")], true);
     const reply = byId("decision").closest(".message");
     place(reply, ok, [reply]);
@@ -197,6 +202,7 @@
   }
 
   function allowedControl(node) {
+    if (patientActions[stage] && byId("chat-form").contains(node)) return true;
     if (decisionSummaries().some(summary => summary.contains(node))) return true;
     if (stage === "wallet" && byId("ssi-wallet").contains(node)) return true;
     return [target, close, launcher].some(control => control?.contains(node));
@@ -219,11 +225,12 @@
   function cycleFocus(event) {
     const walletControls = stage === "wallet" ? byId("ssi-wallet").querySelectorAll("summary, button, a") : [];
     const visible = [...walletControls].filter(node => node.checkVisibility());
-    const options = [...new Set([...visible, ...decisionSummaries(), target, close, launcher])];
+    const composer = patientActions[stage] ? byId("chat-form").querySelectorAll("input, button") : [];
+    const options = [...new Set([...visible, ...decisionSummaries(), target, ...composer, close, launcher])];
     const current = options.indexOf(document.activeElement);
     const direction = event.shiftKey ? -1 : 1;
     event.preventDefault();
-    options[(current + direction + options.length) % options.length].focus({preventScroll:true});
+    options[(current + direction + options.length) % options.length].focus({preventScroll:!patientActions[stage]});
   }
 
   function advancePatient(expected, next) {
@@ -241,14 +248,14 @@
   document.addEventListener("twin:request", onRequest);
   window.addEventListener("scroll", positionArrow, {passive:true});
   window.addEventListener("resize", positionArrow);
-  byId("guide-protect-sunday").addEventListener("click", () => {
-    submitText("Protect Sunday");
-    advancePatient("day", "limit");
+  actions.addEventListener("click", event => {
+    const button = event.target.closest("button");
+    if (button) submitText(button.textContent);
   });
-  byId("guide-limit-50").addEventListener("click", () => {
-    byId("limit").value = "0.5";
-    setPolicy();
-    advancePatient("limit", "policy");
+  document.addEventListener("twin:chat-policy", ({detail}) => {
+    if (detail.day !== 6) return;
+    if (detail.type === "protect") advancePatient("day", "limit");
+    if (detail.type === "limit" && detail.limit === 0.5) advancePatient("limit", "policy");
   });
   if (!hasSeen()) begin();
 })();

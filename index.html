@@ -35,10 +35,6 @@
 <div class="request-row"><span id="selection" class="muted" aria-live="polite"></span><button type="button" class="primary" id="submit-days">Request average <span aria-hidden="true">→</span></button></div>
 </div>
 <div class="policy" id="patient-policy" hidden><div><p class="kicker">Patient’s policy</p><h3>Protect a daily reading</h3></div><div class="settings"><label>Protected day<select id="protected-day"></select></label><label>Guessing limit<select id="limit"><option value="0.5">50%</option><option value="0.6">60%</option></select></label></div><p id="prior" class="model-readout" aria-live="polite"></p></div>
-<div id="guide-patient-actions" hidden>
-  <button type="button" class="primary" id="guide-protect-sunday" hidden>Protect Sunday</button>
-  <button type="button" class="primary" id="guide-limit-50" hidden>Apply my 50% limit</button>
-</div>
 <button type="button" id="role-switch" class="secondary">Switch to the clinician</button>
 </section>
 <section class="conversation panel" aria-labelledby="assistant-title">
@@ -58,6 +54,10 @@
 </template>
 <div id="messages" class="messages" role="log" aria-live="polite" aria-label="Private assistant conversation"></div>
 <div id="suggestions" class="suggestions"></div>
+<div id="guide-patient-actions" hidden>
+  <button type="button" class="primary" id="guide-protect-sunday" hidden>Protect Sunday</button>
+  <button type="button" class="primary" id="guide-limit-50" hidden>Set my guessing limit to 50%</button>
+</div>
 <form id="chat-form"><label for="command" class="sr">Message the selected assistant</label><input id="command" autocomplete="off" maxlength="160" placeholder="Average Mon through Fri"><button class="send" type="submit" aria-label="Send message">Send</button></form>
 </section></div>
 <section id="protocol" aria-labelledby="protocol-title"><h2 id="protocol-title" tabindex="-1">Request flow</h2><div id="protocol-view"></div></section>

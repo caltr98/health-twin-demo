@@ -70,11 +70,15 @@
   const PROTECT_RE = /^(?:please )?(?:(?:i want to|i'd like to|i would like to|can you|could you|can i|could i) )?(?:please )?protect(?: (.*))?$/;
   const AVERAGE_RE = /^(?:please )?(?:(?:can you|could you|can i|could i|i want to|i'd like to|i would like to) )?(?:(?:please )?(?:request|compute|calculate|show me|show|give me|get me|get|what is|what's|whats) )?(?:(?:an|the|a) )?(?:averages?|avg|mean)(?: (.*))?$/;
 
+  const GUESSING_LIMIT_RE = /^(?:please\s+)?set\s+(?:(?:my|the)\s+)?guessing\s+limit\b(.*)$/i;
+  const LIMIT_PERCENT_RE = /^\s+to\s+(50|60)\s*(?:%|percent)\s*[.!]?$/i;
+
   const PATIENT_AVERAGE_MSG = 'Averages are a clinician command. As a patient you can protect one day, e.g. "Protect Wednesday".';
   const CLINICIAN_PROTECT_MSG = 'Protecting a day is a patient command. As a clinician you can request averages, e.g. "Average Monday through Thursday".';
 
   const HELP_TEXT = {
     patient: 'Patient commands: "Protect Wednesday" protects one day (Monday to Sunday). ' +
+      '"Set my guessing limit to 50%" or "Set my guessing limit to 60%" changes the privacy limit. ' +
       '"Why was it refused?" explains the last decision. Data: one fixed historic week of synthetic daily heart rate.',
     clinician: 'Clinician commands: "Average Monday through Thursday", "Avg Mon, Wed and Fri", "Average weekdays", ' +
       '"Average the weekend" or "Average the full week". "Why was it refused?" explains the last decision. ' +
@@ -109,6 +113,8 @@
   function readCommand(text, role) {
     checkInput(text, role);
     if (text.trim() === '?') return { type: 'help' };
+    const limit = GUESSING_LIMIT_RE.exec(text.trim());
+    if (limit) return readLimit(limit[1], role);
     const clean = normalize(text);
     if (clean === '') fail('Type a command, or "help" for the list of commands.');
     return dispatch(clean, role);
@@ -160,6 +166,13 @@
     if (tokens.length === 1 && dayIndex(tokens[0]) >= 0) return { type: 'protect', day: dayIndex(tokens[0]) };
     parseDays(tokens);
     return fail('You can protect one day at a time, e.g. "Protect Wednesday".');
+  }
+
+  function readLimit(rest, role) {
+    requireRole(role, 'patient', 'Only the patient’s assistant can set the guessing limit.');
+    const match = LIMIT_PERCENT_RE.exec(rest);
+    if (!match) fail('Choose 50% or 60%, e.g. "Set my guessing limit to 50%".');
+    return { type: 'limit', limit: Number(match[1]) / 100 };
   }
 
   function readAverage(rest, role) {
