@@ -44,9 +44,14 @@ function action(text, fn) {
 }
 
 function say(who, text) {
-  const container = byId("messages");
   const block = element("div", "", "message" + (who === "You" ? " you" : ""));
   block.append(element("b", who), element("span", text));
+  appendMessage(block);
+  return text;
+}
+
+function appendMessage(block) {
+  const container = byId("messages");
   container.append(block);
   container.scrollTop = container.scrollHeight;
 }
@@ -128,11 +133,12 @@ function refresh() {
 
 function setPolicy() {
   session.configure(protectedDay(), threshold());
-  say("Patient’s assistant","Protecting "+fullNames[protectedDay()]+". Guessing limit: "+percent(threshold())+".");
+  const reply = say("Patient’s assistant","Protecting "+fullNames[protectedDay()]+". Guessing limit: "+percent(threshold())+".");
   TwinProtocol.policy();
   refresh();
   quickActions();
   reportAction("policy");
+  return reply;
 }
 
 function evaluateRequest(indices) {
@@ -155,21 +161,20 @@ function runRequest(indices) {
     evaluation = evaluateRequest(indices);
   } catch {
     latest = null;
-    byId("decision").hidden = true;
-    TwinSSIView.renderReceipt(null);
+    archiveDecision();
     quickActions();
     return say("Clinician’s agent", "The encrypted aggregate could not be read. No answer was released.");
   }
   const {result, receipt} = evaluation;
   latest = {result, receipt, day:protectedDay(), limit:threshold(), exact, id:session.ledger.length};
   latest.reason = TwinAssistant.explainDecision(result,latest.day,latest.limit,exact,priorReleases);
-  showOutcome();
+  const reply = showOutcome(latest);
   TwinProtocol.request(result);
-  say("Clinician’s agent",TwinAssistant.reply(result,latest.day,latest.limit));
   refresh(); quickActions();
   if (acceptingOffer) byId("outcome").focus({preventScroll:true});
   reportAction("request", {approved:result.approved, id:latest.id, day:fullNames[latest.day], days:[...result.days],
     risk:result.risk, limit:latest.limit, sum:result.sum, alternative:result.alternative});
+  return reply;
 }
 
 function requestSelected() {
@@ -177,9 +182,8 @@ function requestSelected() {
   runRequest(selected);
 }
 
-function viewRequestFlow() {
-  if (!latest) return;
-  TwinProtocol.request(latest.result);
+function viewRequestFlow(result) {
+  TwinProtocol.request(result);
   reportAction("flow");
 }
 
@@ -187,37 +191,52 @@ function decisionLabel() {
   return "Q"+String(latest.id).padStart(2,"0")+" · "+daysLabel(latest.result.days);
 }
 
-function showOutcome() {
-  const {result, day} = latest;
-  byId("outcome").classList.toggle("refused", !result.approved);
-  const summary = result.approved ? "Approved · "+result.sum+"/"+result.days.length+" bpm" : "Refused · "+percent(result.risk)+" guessing risk for "+fullNames[day];
-  byId("outcome").textContent = decisionLabel()+" · "+summary;
-  byId("decision").hidden=false;
-  byId("decision-why").open=false;
-  byId("decision-reason").textContent=latest.reason;
-  TwinSSIView.renderReceipt(latest.receipt);
+function archiveDecision() {
+  byId("offer")?.replaceChildren();
+  for (const field of byId("decision-template").content.querySelectorAll("[id]")) {
+    byId(field.id)?.removeAttribute("id");
+  }
+}
+
+function fillDecision(block, item, reply) {
+  block.querySelector(".outcome").textContent = reply;
+  block.querySelector(".outcome").classList.toggle("refused", !item.result.approved);
+  block.querySelector(".decision-reason").textContent = item.reason;
+  TwinSSIView.renderReceipt(item.receipt, block.querySelector(".ssi-receipt"));
+  block.querySelector(".flow-link").addEventListener("click", () => viewRequestFlow(item.result));
+}
+
+function showOutcome(item) {
+  archiveDecision();
+  const block = byId("decision-template").content.firstElementChild.cloneNode(true);
+  const reply = "Q"+String(item.id).padStart(2,"0")+" · "+TwinAssistant.reply(item.result,item.day,item.limit);
+  fillDecision(block, item, reply);
+  appendMessage(block);
+  return reply;
+}
+
+function currentSpeaker() {
+  return role() === "patient" ? "Patient’s assistant" : "Clinician’s agent";
 }
 
 function explain() {
-  if (!latest) return say("Patient’s assistant","Request an average first.");
-  say("Patient’s assistant","Last decision ("+decisionLabel()+"). "+latest.reason);
+  if (!latest) return say(currentSpeaker(), "Request an average first.");
+  const reply = say(currentSpeaker(), "Last decision ("+decisionLabel()+"). "+latest.reason);
   reportAction("explain");
+  return reply;
 }
 
 function applyCommand(parsed) {
   if (parsed.type === "protect") { byId("protected-day").value=String(parsed.day); return setPolicy(); }
   if (parsed.type === "average") return runRequest(parsed.days);
   if (parsed.type === "why") return explain();
-  say(role()==="patient"?"Patient’s assistant":"Clinician’s agent", parsed.type==="error" ? parsed.message : TwinAssistant.help(role()));
+  return say(currentSpeaker(), parsed.type==="error" ? parsed.message : TwinAssistant.help(role()));
 }
 
 function submitText(text) {
   if (!text.trim()) return say("Assistant desk","Enter a command or choose one below.");
   say("You",text);
-  TwinAgentCards.send(role(), text, parsed => {
-    applyCommand(parsed);
-    return byId("messages").lastElementChild.querySelector("span").textContent;
-  });
+  return TwinAgentCards.send(role(), text, applyCommand);
 }
 
 function promptButton(prompt) {
@@ -235,7 +254,7 @@ function quickActions() {
   suggestions.dataset.role = role();
   for (const button of suggestions.children) button.disabled = !patient && !verifiedWallet;
   const canOffer = !patient && latest?.result.alternative && selectedPolicyUnchanged();
-  byId("offer").replaceChildren(...(canOffer ? [alternativeButton()] : []));
+  byId("offer")?.replaceChildren(...(canOffer ? [alternativeButton()] : []));
   byId("command").placeholder = role()==="patient" ? "Protect Wednesday" : "Average Mon through Fri";
 }
 
@@ -281,10 +300,7 @@ function resetSimulation() {
   session=TwinEngine.create(); selected=[...allDays]; latest=null;
   byId("role").value="patient"; byId("limit").value="0.5"; byId("protected-day").value="6";
   byId("messages").replaceChildren(); byId("command").value="";
-  byId("outcome").textContent=""; byId("outcome").classList.remove("refused");
-  byId("decision").hidden=true; byId("decision-why").open=false;
   document.querySelector(".model").open = false;
-  TwinSSIView.renderReceipt(null);
   TwinProtocol.reset();
   renderRole(); refresh(); quickActions();
   reportAction("reset");
@@ -296,7 +312,6 @@ byId("protected-day").addEventListener("change",setPolicy);
 byId("limit").addEventListener("change",setPolicy);
 byId("role").addEventListener("change",()=>showAssistant(role()));
 byId("submit-days").addEventListener("click",requestSelected);
-byId("flow-link").addEventListener("click",viewRequestFlow);
 byId("reset").addEventListener("click",resetSimulation);
 byId("chat-form").addEventListener("submit",event=>{event.preventDefault(); const text=byId("command").value; byId("command").value=""; submitText(text);});
 resetSimulation();

@@ -148,9 +148,7 @@
       ["Paillier public key ID", receipt.keyId]]);
   }
 
-  function renderReceipt(receipt) {
-    const view = document.getElementById("ssi-receipt");
-    view.replaceChildren();
+  function renderReceipt(receipt, view) {
     if (!receipt) return;
     const note = node("p", "Wearable signatures authenticate the inputs. The twin combined their ciphertexts and decrypted the sum. An independently verifiable signature on the aggregate is planned.");
     const detail = group("Encrypted aggregate receipt", note, receiptInfo(receipt));

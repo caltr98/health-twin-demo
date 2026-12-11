@@ -39,20 +39,23 @@
   <button type="button" class="primary" id="guide-protect-sunday" hidden>Protect Sunday</button>
   <button type="button" class="primary" id="guide-limit-50" hidden>Apply my 50% limit</button>
 </div>
-<div id="decision" hidden>
-  <p id="outcome" class="outcome" role="status" tabindex="-1"></p>
-  <details id="decision-why"><summary>Why?</summary><p id="decision-reason"></p></details>
-  <div id="ssi-receipt"></div>
-  <div id="offer"></div>
-  <a href="#protocol-title" id="flow-link">View request flow</a>
-</div>
-<details class="model"><summary>Show privacy formulas</summary><div id="formula-output"></div></details>
 <button type="button" id="role-switch" class="secondary">Switch to the clinician</button>
 </section>
 <section class="conversation panel" aria-labelledby="assistant-title">
 <div class="panel-top"><div><p class="kicker">Scripted locally</p><h2 id="assistant-title">Assistant desk</h2></div></div>
 <label class="role-label" for="role">Speak with</label><select id="role"><option value="patient">Patient’s assistant</option><option value="clinician">Clinician’s agent</option></select>
 <details id="agent-card-inspector"><summary>A2A Agent Card</summary><div></div></details>
+<details class="model"><summary>Show privacy formulas</summary><div id="formula-output"></div></details>
+<template id="decision-template">
+  <div id="decision" class="message decision">
+    <b>Clinician’s agent</b>
+    <p id="outcome" class="outcome" tabindex="-1"></p>
+    <details id="decision-why" class="decision-why"><summary>Why?</summary><p id="decision-reason" class="decision-reason"></p></details>
+    <div id="ssi-receipt" class="ssi-receipt"></div>
+    <div id="offer" class="offer"></div>
+    <a id="flow-link" class="flow-link" href="#protocol-title">View request flow</a>
+  </div>
+</template>
 <div id="messages" class="messages" role="log" aria-live="polite" aria-label="Private assistant conversation"></div>
 <div id="suggestions" class="suggestions"></div>
 <form id="chat-form"><label for="command" class="sr">Message the selected assistant</label><input id="command" autocomplete="off" maxlength="160" placeholder="Average Mon through Fri"><button class="send" type="submit" aria-label="Send message">Send</button></form>

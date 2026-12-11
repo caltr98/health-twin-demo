@@ -19,6 +19,7 @@
 .guide-controls [data-guide="ok"] { min-width: 5em; margin-left: auto; }
 #guide-patient-actions { margin-block: 12px; }
 .guide-evidence { position: relative; z-index: 4; background: var(--surface); border-radius: 4px; }
+.messages:has(.guide-hint) { flex: none; overflow: visible; max-height: none; }
 .guide-hint:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .guide-shade {
   position: fixed;

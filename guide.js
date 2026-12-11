@@ -128,8 +128,8 @@
     if (stage === "reset") return place(document.querySelector("main"), byId("reset"));
     if (stage === "policy") return place(document.querySelector(".policy"), ok, [document.querySelector(".settings")], true);
     if (stage === "wallet") return place(byId("ssi-wallet"), ok, [byId("plot"), byId("ssi-wallet")], true);
-    const reading = byId("outcome");
-    place(reading, ok, [reading], true);
+    const reply = byId("decision").closest(".message");
+    place(reply, ok, [reply]);
   }
 
   function place(anchor, button, visible = [], after = false) {
@@ -191,7 +191,13 @@
     enter(results[stage]);
   }
 
+  function decisionSummaries() {
+    if (!["weekly", "refusal", "approved"].includes(stage)) return [];
+    return [...byId("decision").querySelectorAll("details > summary")].filter(node => node.checkVisibility());
+  }
+
   function allowedControl(node) {
+    if (decisionSummaries().some(summary => summary.contains(node))) return true;
     if (stage === "wallet" && byId("ssi-wallet").contains(node)) return true;
     return [target, close, launcher].some(control => control?.contains(node));
   }
@@ -213,7 +219,7 @@
   function cycleFocus(event) {
     const walletControls = stage === "wallet" ? byId("ssi-wallet").querySelectorAll("summary, button, a") : [];
     const visible = [...walletControls].filter(node => node.checkVisibility());
-    const options = [...new Set([...visible, target, close, launcher])];
+    const options = [...new Set([...visible, ...decisionSummaries(), target, close, launcher])];
     const current = options.indexOf(document.activeElement);
     const direction = event.shiftKey ? -1 : 1;
     event.preventDefault();

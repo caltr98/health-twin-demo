@@ -27,7 +27,7 @@ At the assistant desk, expand **Agent Card** for the selected role. The [patient
 
 ## Try a privacy decision
 
-Start in the patient’s wallet and choose any protected day and guessing limit. Select **Switch to the clinician** to request an average over any combination of days. Each decision stays on screen with **Why?** and, when available, a button to request a shorter window. The first visit opens a guided tutorial. An arrow points to the control to use, and each result stays highlighted until you choose **OK**. Choose **Close tutorial** or press Escape to explore freely. Select **Tutorial** in the header to replay it.
+Start in the patient’s wallet and choose any protected day and guessing limit. Select **Switch to the clinician** to request an average over any combination of days. Each decision appears in the clinician’s reply at the assistant desk. Open **Why?** on any reply to see the policy and reasoning for that request. Approved replies include an encrypted receipt. A refusal can offer a shorter window. The first visit opens a guided tutorial. An arrow points to the control to use, and each result stays highlighted until you choose **OK**. Choose **Close tutorial** or press Escape to explore freely. Select **Tutorial** in the header to replay it.
 
 For a reproducible example, leave Sunday protected at 50%. Request the full week (451/7 bpm), then Monday through Saturday. The second answer would expose Sunday exactly, so the twin refuses. Accept the Monday–Thursday counteroffer to see why it passes (257/4 bpm; modeled guessing chance 45.97%). These three actions produce three simulated ledger entries. Expand **Encrypted aggregate receipt** on either approval. The twin multiplies the authorized Paillier ciphertexts, decrypts their sum and divides by the day count. A refusal skips aggregation. The wearable signatures authenticate each input. A proof that lets a clinician independently verify the released sum remains part of the research proposal.
 
@@ -37,7 +37,7 @@ At a 60% limit, a five-day substitute is permissible after the full week (52.05%
 
 The page follows your device’s light or dark appearance until you choose **Dark mode** in the header. The browser remembers your color preference. The light theme draws on the [NHS digital guidance on colour](https://service-manual.nhs.uk/design-system/styles/colour). Both themes label decisions in words.
 
-Select **Show privacy formulas** to see how the model evaluates the selected days. Each request highlights its path on the embedded diagram. Use **Pause**, **Next**, or **Replay** to inspect the steps. With reduced motion enabled, use **Next** to advance.
+At the assistant desk, select **Show privacy formulas** to see how the model evaluates the selected days. Each request highlights its path on the embedded diagram. Use **Pause**, **Next**, or **Replay** to inspect the steps. With reduced motion enabled, use **Next** to advance.
 
 - [Implemented tools and model](implemented/README.md)
 - [Planned implementation and research milestones](planned/README.md)
