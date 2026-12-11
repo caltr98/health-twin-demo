@@ -1,0 +1,181 @@
+"use strict";
+
+const byId = id => document.getElementById(id);
+const { days, readings } = TwinEngine;
+const fullNames = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+const allDays = days.map((_, index) => index);
+const names = indices => indices.map(index => days[index]).join(", ");
+const percent = value => (value * 100).toFixed(1) + "%";
+const role = () => byId("role").value;
+const protectedDay = () => Number(byId("protected-day").value);
+const threshold = () => Number(byId("limit").value);
+let session = TwinEngine.create();
+let selected = [...allDays];
+let latest = null;
+
+function element(tag, text, className = "") {
+  const node = document.createElement(tag);
+  node.className = className;
+  node.textContent = text;
+  return node;
+}
+
+function action(text, fn) {
+  const button = element("button", text);
+  button.type = "button";
+  button.addEventListener("click", fn);
+  return button;
+}
+
+function say(who, text) {
+  const container = byId("messages");
+  const block = element("div", "", "message" + (who === "You" ? " you" : ""));
+  block.append(element("b", who), element("span", text));
+  container.append(block);
+  container.scrollTop = container.scrollHeight;
+}
+
+function toggleDay(index) {
+  selected = selected.includes(index) ? selected.filter(d => d !== index) : [...selected,index].sort((a,b) => a-b);
+  refresh();
+}
+
+function mountControls() {
+  for (const index of allDays) {
+    byId("days").append(action(days[index], () => toggleDay(index)));
+    byId("protected-day").add(new Option(fullNames[index], index));
+  }
+  byId("protected-day").value = "6";
+}
+
+const px = index => 40 + 77 * index;
+const py = bpm => 150 - (bpm - 60) * 10;
+
+function plotMark(value, index) {
+  const color = selected.includes(index) ? "#006451" : "#6f7975";
+  const ring = protectedDay() === index ? '<circle r="10" fill="none" stroke="#88450d" stroke-width="2"/>' : "";
+  return '<g transform="translate('+px(index)+' '+py(value)+')">'+ring+'<circle r="5" fill="'+color+'" stroke="white" stroke-width="2"/><text y="-16" text-anchor="middle" fill="'+color+'" font-size="13">'+value+'</text></g>';
+}
+
+function gridLine(bpm) {
+  const y = py(bpm);
+  return '<path d="M32 '+y+' H518" stroke="#c8d6cc" stroke-dasharray="3 4"/><text x="5" y="'+(y+4)+'" font-size="10" fill="#54645e">'+bpm+'</text>';
+}
+
+function renderPlot() {
+  const points = readings.map((bpm,index) => px(index)+","+py(bpm)).join(" ");
+  const labels = days.map((day,index) => '<text x="'+px(index)+'" y="169" text-anchor="middle" font-size="11" fill="#465952">'+day+'</text>').join("");
+  const alt = readings.map((v,i)=>days[i]+" "+v+" bpm").join(", ")+". Protected: "+fullNames[protectedDay()]+".";
+  byId("plot").innerHTML = '<svg viewBox="0 0 536 179" role="img" aria-label="'+alt+'" font-family="monospace">'+[60,65,70].map(gridLine).join("")+'<polygon points="40,150 '+points+' 502,150" fill="#d9eae1" opacity=".65"/><polyline points="'+points+'" fill="none" stroke="#006451" stroke-linejoin="round" stroke-width="2.5"/>'+readings.map(plotMark).join("")+labels+'</svg>';
+}
+
+function updateDayButton(button,index) {
+  button.setAttribute("aria-pressed",String(selected.includes(index)));
+  button.setAttribute("aria-label",fullNames[index]+", "+readings[index]+" beats per minute");
+}
+
+function updateSelection() {
+  [...byId("days").children].forEach(updateDayButton);
+  byId("selection").textContent = selected.length ? selected.length+" of 7 days selected" : "Choose at least one day.";
+  byId("submit-days").disabled = !selected.length;
+}
+
+function updateCurrentRisk() {
+  const risk = session.currentRisk();
+  const status = risk >= threshold() ? " Earlier releases already reach this limit." : "";
+  byId("prior").textContent = "Current guessing chance for "+fullNames[protectedDay()]+": "+percent(risk)+" within ±2 bpm."+status;
+}
+
+function logEntry(event) {
+  const row = element("div","","entry");
+  const decision = element("strong",event.approved ? "Approved" : "Refused",event.approved ? "" : "denied");
+  row.append(element("code","Q"+String(event.id).padStart(2,"0")),element("span",names(event.days)),decision);
+  return row;
+}
+
+function updateLog() {
+  const events = session.ledger;
+  const empty = element("p","No requests yet. Submit an average to record its decision.","empty");
+  byId("log").replaceChildren(...(events.length ? events.map(logEntry).reverse() : [empty]));
+}
+
+function refresh() {
+  updateSelection();
+  renderPlot();
+  updateCurrentRisk();
+  updateLog();
+}
+
+function setPolicy() {
+  session.configure(protectedDay(), threshold());
+  say("Patient’s assistant","Protecting "+fullNames[protectedDay()]+" at a strict "+percent(threshold())+" limit. I kept all prior releases.");
+  refresh();
+  quickActions();
+}
+
+function runRequest(indices) {
+  selected = [...indices];
+  const result = session.request(indices);
+  latest = {result, day:protectedDay(), limit:threshold()};
+  say("Clinician’s agent",TwinAssistant.reply(result,latest.day,latest.limit));
+  refresh(); quickActions();
+}
+
+function requestSelected() {
+  say("You","Request an average for "+names(selected)+".");
+  runRequest(selected);
+}
+
+function explain() {
+  if (!latest) return say("Patient’s assistant","Ask for an average first. I can then explain the decision.");
+  const {result,day,limit} = latest;
+  const comparison = result.approved ? "below" : "at or above";
+  say("Patient’s assistant","For "+names(result.days)+", the chance of guessing "+fullNames[day]+" within ±2 bpm was "+percent(result.risk)+", "+comparison+" the "+percent(limit)+" limit in force. I counted all previously authorized answers. "+(result.approved?"The agent could receive the average.":"The agent received no average."));
+}
+
+function applyCommand(parsed) {
+  if (parsed.type === "protect") { byId("protected-day").value=String(parsed.day); return setPolicy(); }
+  if (parsed.type === "average") return runRequest(parsed.days);
+  if (parsed.type === "why") return explain();
+  say(role()==="patient"?"Patient’s assistant":"Clinician’s agent", parsed.type==="error" ? parsed.message : TwinAssistant.help(role()));
+}
+
+function submitText(text) {
+  if (!text.trim()) return say("Assistant desk","Enter a command or choose one below.");
+  say("You",text);
+  applyCommand(TwinAssistant.parse(text,role()));
+}
+
+function quickActions() {
+  const prompts = role()==="patient" ? ["Protect Wednesday","Why?"] : ["Average the full week","Average Mon to Sat","Why?"];
+  const buttons = prompts.map(s => action(s,()=>submitText(s)));
+  if (role()==="clinician" && latest?.result.alternative && selectedPolicyUnchanged()) buttons.push(alternativeButton());
+  byId("suggestions").replaceChildren(...buttons);
+  byId("command").placeholder = role()==="patient" ? "Protect Wednesday" : "Average Mon through Fri";
+}
+
+function selectedPolicyUnchanged() {
+  return latest.day===protectedDay() && latest.limit===threshold();
+}
+
+function alternativeButton() {
+  const alternative = [...latest.result.alternative];
+  return action("Request "+names(alternative),()=>{say("You","Accept the shorter window: "+names(alternative)+"."); runRequest(alternative);});
+}
+
+function resetSimulation() {
+  session=TwinEngine.create(); selected=[...allDays]; latest=null;
+  byId("role").value="clinician"; byId("limit").value="0.5"; byId("protected-day").value="6";
+  byId("messages").replaceChildren(); byId("command").value="";
+  say("Clinician’s agent","Ask me for a weekly average, then try Monday through Saturday. I’ll check each request against the patient’s policy.");
+  refresh(); quickActions();
+}
+
+mountControls();
+byId("protected-day").addEventListener("change",setPolicy);
+byId("limit").addEventListener("change",setPolicy);
+byId("role").addEventListener("change",quickActions);
+byId("submit-days").addEventListener("click",requestSelected);
+byId("reset").addEventListener("click",resetSimulation);
+byId("chat-form").addEventListener("submit",event=>{event.preventDefault(); const text=byId("command").value; byId("command").value=""; submitText(text);});
+resetSimulation();

@@ -1,0 +1,429 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" style="background:#fcfdfb" version="1.1" width="1442px" height="962px" viewBox="0 0 1442 962" role="img" aria-labelledby="title description">
+  <title id="title">How the twin authorizes a weekly average</title>
+  <desc id="description">A sequence diagram of the two scripted assistants, the trusted health twin, risk check and simulated public log. See the accompanying design README for the step-by-step flow.</desc>
+  <defs/>
+  <g>
+    <g data-cell-id="0">
+      <g data-cell-id="1">
+        <g data-cell-id="page">
+          <g transform="translate(0.5,0.5)">
+            <rect x="0" y="0" width="1440" height="960" fill="#fcfdfb" stroke="#fcfdfb" pointer-events="all"/>
+          </g>
+        </g>
+        <g data-cell-id="title">
+          <text font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="bold" fill="#163F35" text-anchor="start">
+            <tspan x="39" y="60.9">How the twin authorizes a weekly average</tspan>
+          </text>
+        </g>
+        <g data-cell-id="deck">
+          <text font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="normal" fill="#4F6259" text-anchor="start">
+            <tspan x="41" y="105.65">Two local assistant stubs query a synthetic week. The log shows decisions and the private response carries the approved mean.</tspan>
+          </text>
+        </g>
+        <g data-cell-id="toprule">
+          <g>
+            <path d="M 40 128 L 1400 128" fill="none" stroke="#163f35" stroke-width="2" stroke-miterlimit="10" pointer-events="stroke"/>
+          </g>
+        </g>
+        <g data-cell-id="left-heading">
+          <text font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" fill="#163F35" text-anchor="start">
+            <tspan x="41" y="177.65">Protocol step</tspan>
+          </text>
+        </g>
+        <g data-cell-id="actor0">
+          <g transform="translate(0.5,0.5)">
+            <rect x="559" y="143" width="158" height="63" fill="#f0f4ef" stroke="#cbd6cf" pointer-events="all"/>
+          </g>
+        </g>
+        <g data-cell-id="actor-name0">
+          <text font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="bold" fill="#163F35" text-anchor="middle">
+            <tspan x="639" y="169.3">Patient assistant</tspan>
+          </text>
+        </g>
+        <g data-cell-id="actor-note0">
+          <text font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="normal" fill="#4F6259" text-anchor="middle">
+            <tspan x="639" y="191.9">local stub</tspan>
+          </text>
+        </g>
+        <g data-cell-id="axis0">
+          <g transform="translate(0.5,0.5)">
+            <path d="M 638 208 L 638 855" fill="none" stroke="#c5d2c9" stroke-miterlimit="10" stroke-dasharray="3 5" pointer-events="stroke"/>
+          </g>
+        </g>
+        <g data-cell-id="actor1">
+          <g transform="translate(0.5,0.5)">
+            <rect x="729" y="143" width="158" height="63" fill="#f0f4ef" stroke="#cbd6cf" pointer-events="all"/>
+          </g>
+        </g>
+        <g data-cell-id="actor-name1">
+          <text font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="bold" fill="#163F35" text-anchor="middle">
+            <tspan x="809" y="169.3">Health twin</tspan>
+          </text>
+        </g>
+        <g data-cell-id="actor-note1">
+          <text font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="normal" fill="#4F6259" text-anchor="middle">
+            <tspan x="809" y="191.9">private readings</tspan>
+          </text>
+        </g>
+        <g data-cell-id="axis1">
+          <g transform="translate(0.5,0.5)">
+            <path d="M 808 208 L 808 855" fill="none" stroke="#c5d2c9" stroke-miterlimit="10" stroke-dasharray="3 5" pointer-events="stroke"/>
+          </g>
+        </g>
+        <g data-cell-id="actor2">
+          <g transform="translate(0.5,0.5)">
+            <rect x="899" y="143" width="158" height="63" fill="#dceae2" stroke="#cbd6cf" pointer-events="all"/>
+          </g>
+        </g>
+        <g data-cell-id="actor-name2">
+          <text font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="bold" fill="#163F35" text-anchor="middle">
+            <tspan x="979" y="169.3">Control-SC</tspan>
+          </text>
+        </g>
+        <g data-cell-id="actor-note2">
+          <text font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="normal" fill="#4F6259" text-anchor="middle">
+            <tspan x="979" y="191.9">risk check</tspan>
+          </text>
+        </g>
+        <g data-cell-id="axis2">
+          <g transform="translate(0.5,0.5)">
+            <path d="M 978 208 L 978 855" fill="none" stroke="#c5d2c9" stroke-miterlimit="10" stroke-dasharray="3 5" pointer-events="stroke"/>
+          </g>
+        </g>
+        <g data-cell-id="actor3">
+          <g transform="translate(0.5,0.5)">
+            <rect x="1069" y="143" width="158" height="63" fill="#f0f4ef" stroke="#cbd6cf" pointer-events="all"/>
+          </g>
+        </g>
+        <g data-cell-id="actor-name3">
+          <text font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="bold" fill="#163F35" text-anchor="middle">
+            <tspan x="1149" y="169.3">Clinician agent</tspan>
+          </text>
+        </g>
+        <g data-cell-id="actor-note3">
+          <text font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="normal" fill="#4F6259" text-anchor="middle">
+            <tspan x="1149" y="191.9">local stub</tspan>
+          </text>
+        </g>
+        <g data-cell-id="axis3">
+          <g transform="translate(0.5,0.5)">
+            <path d="M 1148 208 L 1148 855" fill="none" stroke="#c5d2c9" stroke-miterlimit="10" stroke-dasharray="3 5" pointer-events="stroke"/>
+          </g>
+        </g>
+        <g data-cell-id="actor4">
+          <g transform="translate(0.5,0.5)">
+            <rect x="1239" y="143" width="158" height="63" fill="#f0f4ef" stroke="#cbd6cf" pointer-events="all"/>
+          </g>
+        </g>
+        <g data-cell-id="actor-name4">
+          <text font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="bold" fill="#163F35" text-anchor="middle">
+            <tspan x="1319" y="169.3">Access log</tspan>
+          </text>
+        </g>
+        <g data-cell-id="actor-note4">
+          <text font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="normal" fill="#4F6259" text-anchor="middle">
+            <tspan x="1319" y="191.9">simulated public view</tspan>
+          </text>
+        </g>
+        <g data-cell-id="axis4">
+          <g transform="translate(0.5,0.5)">
+            <path d="M 1318 208 L 1318 855" fill="none" stroke="#c5d2c9" stroke-miterlimit="10" stroke-dasharray="3 5" pointer-events="stroke"/>
+          </g>
+        </g>
+        <g data-cell-id="bandA">
+          <g>
+            <rect x="40" y="217" width="1360" height="32" fill="#e7f1eb" stroke="none" pointer-events="all"/>
+          </g>
+        </g>
+        <g data-cell-id="band-nameA">
+          <text font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#285F4C" text-anchor="start">
+            <tspan x="53" y="239.25">A. Prepare the record and policy</tspan>
+          </text>
+        </g>
+        <g data-cell-id="bandB">
+          <g>
+            <rect x="40" y="389" width="1360" height="32" fill="#eaf0f5" stroke="none" pointer-events="all"/>
+          </g>
+        </g>
+        <g data-cell-id="band-nameB">
+          <text font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#365777" text-anchor="start">
+            <tspan x="53" y="411.25">B. Check one request against all approved releases</tspan>
+          </text>
+        </g>
+        <g data-cell-id="bandC">
+          <g>
+            <rect x="40" y="626" width="1360" height="32" fill="#f6f0e3" stroke="none" pointer-events="all"/>
+          </g>
+        </g>
+        <g data-cell-id="band-nameC">
+          <text font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#734D20" text-anchor="start">
+            <tspan x="53" y="648.25">C. Return an answer or withhold it</tspan>
+          </text>
+        </g>
+        <g data-cell-id="num1">
+          <text font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#285F4C" text-anchor="start">
+            <tspan x="50" y="285.25">01</tspan>
+          </text>
+        </g>
+        <g data-cell-id="head1">
+          <text font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" fill="#213E35" text-anchor="start">
+            <tspan x="89" y="282.65">Load the synthetic week</tspan>
+          </text>
+        </g>
+        <g data-cell-id="sub1">
+          <text font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="normal" fill="#4F6259" text-anchor="start">
+            <tspan x="89" y="311.25">The private twin holds one reading per day.</tspan>
+          </text>
+        </g>
+        <g data-cell-id="local1">
+          <g>
+            <ellipse cx="808" cy="282" rx="7" ry="7" fill="#fcfdfb" stroke="#285f4c" stroke-width="2" pointer-events="all"/>
+          </g>
+        </g>
+        <g data-cell-id="local-inner1">
+          <g>
+            <ellipse cx="808" cy="282" rx="2" ry="2" fill="#285f4c" stroke="#285f4c" stroke-width="2" pointer-events="all"/>
+          </g>
+        </g>
+        <g data-cell-id="msg1">
+          <text font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="normal" fill="#285F4C" text-anchor="start">
+            <tspan x="825" y="288.4">local data</tspan>
+          </text>
+        </g>
+        <g data-cell-id="num2">
+          <text font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#285F4C" text-anchor="start">
+            <tspan x="50" y="351.25">02</tspan>
+          </text>
+        </g>
+        <g data-cell-id="head2">
+          <text font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" fill="#213E35" text-anchor="start">
+            <tspan x="89" y="348.65">Set disclosure limits</tspan>
+          </text>
+        </g>
+        <g data-cell-id="sub2">
+          <text font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="normal" fill="#4F6259" text-anchor="start">
+            <tspan x="89" y="377.25">Choose a protected day and maximum guessing probability.</tspan>
+          </text>
+        </g>
+        <g data-cell-id="message2">
+          <g>
+            <path d="M 638 350 L 961.76 350" fill="none" stroke="#285f4c" stroke-width="2" stroke-miterlimit="10" pointer-events="stroke"/>
+            <path d="M 971.76 350 L 961.76 355 L 961.76 345 Z" fill="#285f4c" stroke="#285f4c" stroke-width="2" stroke-miterlimit="10" pointer-events="all"/>
+          </g>
+        </g>
+        <g data-cell-id="start2">
+          <g>
+            <ellipse cx="638" cy="350" rx="3" ry="3" fill="#285f4c" stroke="#285f4c" stroke-width="2" pointer-events="all"/>
+          </g>
+        </g>
+        <g data-cell-id="msg2">
+          <text font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="normal" fill="#285F4C" text-anchor="middle">
+            <tspan x="809" y="338.9">target day and threshold</tspan>
+          </text>
+        </g>
+        <g data-cell-id="num3">
+          <text font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#365777" text-anchor="start">
+            <tspan x="50" y="455.25">03</tspan>
+          </text>
+        </g>
+        <g data-cell-id="head3">
+          <text font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" fill="#213E35" text-anchor="start">
+            <tspan x="89" y="452.65">Ask for an average</tspan>
+          </text>
+        </g>
+        <g data-cell-id="sub3">
+          <text font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="normal" fill="#4F6259" text-anchor="start">
+            <tspan x="89" y="481.25">The clinician’s agent submits the chosen days.</tspan>
+          </text>
+        </g>
+        <g data-cell-id="message3">
+          <g>
+            <path d="M 1148 454 L 994.24 454" fill="none" stroke="#365777" stroke-width="2" stroke-miterlimit="10" pointer-events="stroke"/>
+            <path d="M 984.24 454 L 994.24 449 L 994.24 459 Z" fill="#365777" stroke="#365777" stroke-width="2" stroke-miterlimit="10" pointer-events="all"/>
+          </g>
+        </g>
+        <g data-cell-id="start3">
+          <g>
+            <ellipse cx="1148" cy="454" rx="3" ry="3" fill="#365777" stroke="#365777" stroke-width="2" pointer-events="all"/>
+          </g>
+        </g>
+        <g data-cell-id="msg3">
+          <text font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="normal" fill="#365777" text-anchor="middle">
+            <tspan x="1064" y="442.9">selected days</tspan>
+          </text>
+        </g>
+        <g data-cell-id="num4">
+          <text font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#365777" text-anchor="start">
+            <tspan x="50" y="520.25">04</tspan>
+          </text>
+        </g>
+        <g data-cell-id="head4">
+          <text font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" fill="#213E35" text-anchor="start">
+            <tspan x="89" y="517.65">Calculate cumulative risk</tspan>
+          </text>
+        </g>
+        <g data-cell-id="sub4">
+          <text font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="normal" fill="#4F6259" text-anchor="start">
+            <tspan x="89" y="546.25">Include earlier releases that recipients could share.</tspan>
+          </text>
+        </g>
+        <g data-cell-id="local4">
+          <g>
+            <ellipse cx="978" cy="517" rx="7" ry="7" fill="#fcfdfb" stroke="#365777" stroke-width="2" pointer-events="all"/>
+          </g>
+        </g>
+        <g data-cell-id="local-inner4">
+          <g>
+            <ellipse cx="978" cy="517" rx="2" ry="2" fill="#365777" stroke="#365777" stroke-width="2" pointer-events="all"/>
+          </g>
+        </g>
+        <g data-cell-id="msg4">
+          <text font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="normal" fill="#365777" text-anchor="start">
+            <tspan x="995" y="523.4">authorized history</tspan>
+          </text>
+        </g>
+        <g data-cell-id="num5">
+          <text font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#365777" text-anchor="start">
+            <tspan x="50" y="586.25">05</tspan>
+          </text>
+        </g>
+        <g data-cell-id="head5">
+          <text font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" fill="#213E35" text-anchor="start">
+            <tspan x="89" y="583.65">Log the decision</tspan>
+          </text>
+        </g>
+        <g data-cell-id="sub5">
+          <text font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="normal" fill="#4F6259" text-anchor="start">
+            <tspan x="89" y="612.25">Record the request and outcome. Keep numerical answers private.</tspan>
+          </text>
+        </g>
+        <g data-cell-id="message5">
+          <g>
+            <path d="M 978 585 L 1301.76 585" fill="none" stroke="#365777" stroke-width="2" stroke-miterlimit="10" pointer-events="stroke"/>
+            <path d="M 1311.76 585 L 1301.76 590 L 1301.76 580 Z" fill="#365777" stroke="#365777" stroke-width="2" stroke-miterlimit="10" pointer-events="all"/>
+          </g>
+        </g>
+        <g data-cell-id="start5">
+          <g>
+            <ellipse cx="978" cy="585" rx="3" ry="3" fill="#365777" stroke="#365777" stroke-width="2" pointer-events="all"/>
+          </g>
+        </g>
+        <g data-cell-id="msg5">
+          <text font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="normal" fill="#365777" text-anchor="middle">
+            <tspan x="1149" y="573.9">metadata only</tspan>
+          </text>
+        </g>
+        <g data-cell-id="num6">
+          <text font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#734D20" text-anchor="start">
+            <tspan x="50" y="690.25">06</tspan>
+          </text>
+        </g>
+        <g data-cell-id="head6">
+          <text font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" fill="#213E35" text-anchor="start">
+            <tspan x="89" y="687.65">If approved, compute the mean</tspan>
+          </text>
+        </g>
+        <g data-cell-id="sub6">
+          <text font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="normal" fill="#4F6259" text-anchor="start">
+            <tspan x="89" y="716.25">The twin uses only the days in the authorized request.</tspan>
+          </text>
+        </g>
+        <g data-cell-id="message6">
+          <g>
+            <path d="M 978 689 L 824.24 689" fill="none" stroke="#734d20" stroke-width="2" stroke-miterlimit="10" pointer-events="stroke"/>
+            <path d="M 814.24 689 L 824.24 684 L 824.24 694 Z" fill="#734d20" stroke="#734d20" stroke-width="2" stroke-miterlimit="10" pointer-events="all"/>
+          </g>
+        </g>
+        <g data-cell-id="start6">
+          <g>
+            <ellipse cx="978" cy="689" rx="3" ry="3" fill="#734d20" stroke="#734d20" stroke-width="2" pointer-events="all"/>
+          </g>
+        </g>
+        <g data-cell-id="msg6">
+          <text font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="normal" fill="#734D20" text-anchor="middle">
+            <tspan x="894" y="677.9">approval</tspan>
+          </text>
+        </g>
+        <g data-cell-id="num7">
+          <text font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#734D20" text-anchor="start">
+            <tspan x="50" y="754.25">07</tspan>
+          </text>
+        </g>
+        <g data-cell-id="head7">
+          <text font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" fill="#213E35" text-anchor="start">
+            <tspan x="89" y="751.65">Deliver the private answer</tspan>
+          </text>
+        </g>
+        <g data-cell-id="sub7">
+          <text font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="normal" fill="#4F6259" text-anchor="start">
+            <tspan x="89" y="780.25">The clinician’s agent receives the mean for those days.</tspan>
+          </text>
+        </g>
+        <g data-cell-id="message7">
+          <g>
+            <path d="M 808 753 L 1131.76 753" fill="none" stroke="#734d20" stroke-width="2" stroke-miterlimit="10" pointer-events="stroke"/>
+            <path d="M 1141.76 753 L 1131.76 758 L 1131.76 748 Z" fill="#734d20" stroke="#734d20" stroke-width="2" stroke-miterlimit="10" pointer-events="all"/>
+          </g>
+        </g>
+        <g data-cell-id="start7">
+          <g>
+            <ellipse cx="808" cy="753" rx="3" ry="3" fill="#734d20" stroke="#734d20" stroke-width="2" pointer-events="all"/>
+          </g>
+        </g>
+        <g data-cell-id="msg7">
+          <text font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="normal" fill="#734D20" text-anchor="middle">
+            <tspan x="979" y="741.9">authorized mean</tspan>
+          </text>
+        </g>
+        <g data-cell-id="num8">
+          <text font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold" fill="#734D20" text-anchor="start">
+            <tspan x="50" y="819.25">08</tspan>
+          </text>
+        </g>
+        <g data-cell-id="head8">
+          <text font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" fill="#213E35" text-anchor="start">
+            <tspan x="89" y="816.65">If refused, look for a safer set</tspan>
+          </text>
+        </g>
+        <g data-cell-id="sub8">
+          <text font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="normal" fill="#4F6259" text-anchor="start">
+            <tspan x="89" y="845.25">An alternative is a new request and must pass its own check.</tspan>
+          </text>
+        </g>
+        <g data-cell-id="message8">
+          <g>
+            <path d="M 978 818 L 1131.76 818" fill="none" stroke="#734d20" stroke-width="2" stroke-miterlimit="10" pointer-events="stroke"/>
+            <path d="M 1141.76 818 L 1131.76 823 L 1131.76 813 Z" fill="#734d20" stroke="#734d20" stroke-width="2" stroke-miterlimit="10" pointer-events="all"/>
+          </g>
+        </g>
+        <g data-cell-id="start8">
+          <g>
+            <ellipse cx="978" cy="818" rx="3" ry="3" fill="#734d20" stroke="#734d20" stroke-width="2" pointer-events="all"/>
+          </g>
+        </g>
+        <g data-cell-id="msg8">
+          <text font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="normal" fill="#734D20" text-anchor="middle">
+            <tspan x="1064" y="806.9">refusal or offer</tspan>
+          </text>
+        </g>
+        <g data-cell-id="footer-rule">
+          <g transform="translate(0.5,0.5)">
+            <path d="M 40 868 L 1400 868" fill="none" stroke="#163f35" stroke-miterlimit="10" pointer-events="stroke"/>
+          </g>
+        </g>
+        <g data-cell-id="footer-name">
+          <text font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" fill="#163F35" text-anchor="start">
+            <tspan x="41" y="920.65">Worked example</tspan>
+          </text>
+        </g>
+        <g data-cell-id="footer-text">
+          <text font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="normal" fill="#213E35" text-anchor="start">
+            <tspan x="271" y="907.25">Protect Sunday, within ±2 bpm, with a 50% limit. The seven-day mean passes (41%). After that, a six-day mean would reveal Sunday exactly</tspan>
+            <tspan x="271" y="927.65">(100%). The first four days are a possible alternative (46%).</tspan>
+          </text>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>
