@@ -13,10 +13,10 @@ git clone https://github.com/caltr98/health-twin-demo.git
 cd health-twin-demo
 ```
 
-If you prefer a local web server, run the following command inside that folder with Python 3, then open [the local demo](http://127.0.0.1:8000/). On systems where Python 3 is named `python3`, use that command in place of `python`. Stop the server with Ctrl+C.
+If you prefer a local web server, run the following command inside that folder with Python 3, then open [the local demo](http://127.0.0.1:8765/). On systems where Python 3 is named `python3`, use that command in place of `python`. Stop the server with Ctrl+C.
 
 ```sh
-python -m http.server 8000 --bind 127.0.0.1
+python -m http.server 8765 --bind 127.0.0.1
 ```
 
 ## Try a privacy decision
