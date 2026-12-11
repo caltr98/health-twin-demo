@@ -15,14 +15,6 @@
 }
 .guide-dialog::backdrop { background: transparent; }
 .guide-invite::backdrop { background: rgb(9 21 32 / 72%); }
-.guide-spotlight {
-  position: absolute;
-  box-sizing: border-box;
-  border: 3px solid var(--accent);
-  border-radius: 10px;
-  box-shadow: 0 0 0 250vmax rgb(9 21 32 / 72%);
-  pointer-events: none;
-}
 .guide-card {
   position: absolute;
   width: min(390px, calc(100% - 24px));
@@ -67,12 +59,6 @@
 .guide-choices[data-active="skip"]::after { transform: translateY(100%); }
 .guide-choices[data-active="skip"] [data-guide="skip"],
 .guide-choices:not([data-active="skip"]) [data-guide="start"] { background: var(--pale); }
-.guide-nav { display: flex; align-items: center; gap: 8px; }
-.guide-nav button { border: 1px solid var(--line); padding: 6px 13px; border-radius: 4px; }
-.guide-nav [data-guide="close"] { margin-right: auto; }
-.guide-nav [data-guide="next"] { background: var(--accent); color: var(--on-action); border-color: var(--accent); }
-.guide-nav [data-guide="next"]:focus-visible { outline-color: var(--on-action); }
-.guide-dialog [hidden] { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   .guide-invite[open] .guide-heading, .guide-invite[open] h2, .guide-invite[open] .guide-choices button {
     animation: guide-enter 250ms ease-out both;
@@ -83,4 +69,27 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .guide-choices::after, .guide-choices button { transition: none; }
+}
+.guide-hint {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 5px 12px;
+  margin: 12px 0;
+  padding: 10px 12px;
+  border-inline-start: 3px solid var(--accent);
+  background: var(--pale);
+  color: var(--ink);
+  text-align: left;
+  scroll-margin-block: 16px;
+}
+.guide-hint > div { grid-area: 1 / 1; }
+.guide-hint strong { display: block; font-size: .95rem; }
+.guide-hint p { grid-column: 1 / -1; margin: 0; font-size: .88rem; line-height: 1.4; }
+.guide-hint button { grid-area: 1 / 2; justify-self: end; }
+.guide-hint:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.guide-shortcut { display: inline-block; margin: 4px 10px 4px 0; font-size: .83rem; color: var(--accent); }
+.audit:has(.guide-hint) #log .entry:first-child {
+  border-inline-start: 3px solid var(--accent);
+  padding-inline-start: 9px;
 }

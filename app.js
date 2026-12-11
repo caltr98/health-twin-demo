@@ -13,6 +13,10 @@ let session = TwinEngine.create();
 let selected = [...allDays];
 let latest = null;
 
+function reportAction(name, detail) {
+  document.dispatchEvent(new CustomEvent("twin:"+name, {detail}));
+}
+
 function element(tag, text, className = "") {
   const node = document.createElement(tag);
   node.className = className;
@@ -38,6 +42,7 @@ function say(who, text) {
 function toggleDay(index) {
   selected = selected.includes(index) ? selected.filter(d => d !== index) : [...selected,index].sort((a,b) => a-b);
   refresh();
+  reportAction("days", {days:[...selected]});
 }
 
 function mountControls() {
@@ -115,6 +120,7 @@ function setPolicy() {
   TwinProtocol.policy();
   refresh();
   quickActions();
+  reportAction("policy");
 }
 
 function runRequest(indices) {
@@ -126,11 +132,18 @@ function runRequest(indices) {
   TwinProtocol.request(result);
   say("Clinician’s agent",TwinAssistant.reply(result,latest.day,latest.limit));
   refresh(); quickActions();
+  reportAction("request", {approved:result.approved, id:latest.id, day:fullNames[latest.day], days:[...result.days]});
 }
 
 function requestSelected() {
   say("You","Average for "+daysLabel(selected)+".");
   runRequest(selected);
+}
+
+function viewRequestFlow() {
+  if (!latest) return;
+  TwinProtocol.request(latest.result);
+  reportAction("flow");
 }
 
 function decisionLabel() {
@@ -150,6 +163,7 @@ function explain() {
   const {result, day, limit, exact} = latest;
   const risk = exact ? "Sharing this average would reveal "+fullNames[day]+"’s reading exactly." : "Chance of guessing "+fullNames[day]+" within ±2 bpm: "+percent(result.risk)+".";
   say("Patient’s assistant","Last decision ("+decisionLabel()+"). "+risk+" Your limit then was "+percent(limit)+".");
+  reportAction("explain");
 }
 
 function applyCommand(parsed) {
@@ -192,6 +206,7 @@ function resetSimulation() {
   TwinProtocol.reset();
   say("Clinician’s agent","Ask for the full week, then for Monday through Saturday.");
   refresh(); quickActions();
+  reportAction("reset");
 }
 
 mountControls();
@@ -199,7 +214,7 @@ byId("protected-day").addEventListener("change",setPolicy);
 byId("limit").addEventListener("change",setPolicy);
 byId("role").addEventListener("change",quickActions);
 byId("submit-days").addEventListener("click",requestSelected);
-byId("flow-link").addEventListener("click",()=>{if (latest) TwinProtocol.request(latest.result);});
+byId("flow-link").addEventListener("click",viewRequestFlow);
 byId("reset").addEventListener("click",resetSimulation);
 byId("chat-form").addEventListener("submit",event=>{event.preventDefault(); const text=byId("command").value; byId("command").value=""; submitText(text);});
 resetSimulation();

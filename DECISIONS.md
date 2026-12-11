@@ -1,5 +1,7 @@
 # Approved demo settings
 
+The owner revised the tutorial to prompt the visitor at the point of action. The six topics now accompany the visitor's interactions with the simulation. Submitting a request during the tutorial uses the normal privacy check and ledger.
+
 On 11 December 2026 the owner approved the Analisi Scacchi first-visit invitation and six replayable tutorial stops (days, policy and formulas, request, assistant, flow and ledger). The welcome choices use the hangar menu’s 24 px entrance over 250 ms with a 30 ms stagger. Selection markers move over 320 ms and tints change over 200 ms. Reduced motion makes these state changes immediate. The medical light palette and navy dark palette follow the device on first use and remember a manual choice. The tutorial invitation and color preference are stored in the browser.
 
 The project owner selected automatic highlighting at one second per step with Pause and Next, and manual steps for visitors who prefer reduced motion. The existing eight-step sequence follows the actual decision. Privacy formulas open on demand beside the patient's policy.

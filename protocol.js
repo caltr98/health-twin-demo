@@ -105,6 +105,9 @@
 
   play.addEventListener("click", toggle);
   next.addEventListener("click", () => { pause(); advance(); });
+  for (const control of [play,next]) {
+    control.addEventListener("click", () => document.dispatchEvent(new CustomEvent("twin:flow")));
+  }
   motion.addEventListener("change", () => { pause(); render(); });
   const layout = new ResizeObserver(alignMarker);
   rows.forEach(row => layout.observe(row));
