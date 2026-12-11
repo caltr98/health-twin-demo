@@ -23,6 +23,17 @@ At a 60% limit, a five-day substitute is permissible after the full week (52.05%
 
 Run `node --test` from a clean checkout for the automated tests (Node 20+; no npm install). Opening the app itself does not require Node.
 
+## Reviews of the live demo
+
+ChatGPT and Claude Code reviewed [the published app at revision 906c9fa](https://github.com/caltr98/health-twin-demo/tree/906c9fa).
+
+| Reviewer | Verdict | What was checked |
+| --- | --- | --- |
+| ChatGPT | Pass | Used the public demo in Chrome. The full week returned 451/7 bpm. The following six-day request was refused. Typing the four-day counteroffer returned 257/4 bpm. The public log contained only request IDs, days and decisions. |
+| Claude Code (Opus) | Pass | Wrote an independent browser suite and reviewed its results from the public site. Eight scenarios covered approvals, refusals, repeated requests, policy changes, assistant commands, ledger contents, reset and mobile layout. At a width of 375 px the page had zero horizontal overflow. |
+
+A fresh public clone passed all 16 automated tests. The reviews cover the synthetic demonstration under its stated model assumptions. The [research roadmap](planned/README.md) lists the separate cryptography and live-agent evaluations.
+
 ## Research and license
 
 The seven values are a fixed, invented example, not participant data. The prototype runs a model-based calculation. Its assumptions and limits are in [implemented/](implemented/README.md). Code is released under the [MIT License](LICENSE). References and external works linked from the proposal retain their original terms.
