@@ -1,0 +1,43 @@
+{
+  "name": "Patient’s assistant",
+  "description": "Local scripted assistant for the person holding the readings.",
+  "version": "1.0.0",
+  "supportedInterfaces": [
+    {
+      "url": "health-twin://agents/patient",
+      "protocolBinding": "HealthTwinBrowser",
+      "protocolVersion": "1.0"
+    }
+  ],
+  "capabilities": {},
+  "defaultInputModes": [
+    "text/plain"
+  ],
+  "defaultOutputModes": [
+    "text/plain"
+  ],
+  "skills": [
+    {
+      "id": "protect-day",
+      "name": "Protect a day",
+      "description": "Set the weekday whose heart-rate reading the twin should protect.",
+      "tags": [
+        "policy"
+      ],
+      "examples": [
+        "Protect Wednesday"
+      ]
+    },
+    {
+      "id": "explain-decision",
+      "name": "Explain the last decision",
+      "description": "Explain an approval or refusal using the policy in force for that request.",
+      "tags": [
+        "privacy"
+      ],
+      "examples": [
+        "Why?"
+      ]
+    }
+  ]
+}

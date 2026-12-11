@@ -110,17 +110,18 @@
       return this.preview(dayIndices).risk;
     }
 
-    request(dayIndices) {
+    request(dayIndices, aggregateSum = sumReadings) {
       const selected = checkSelection(dayIndices);
       const basis = extendedBasis(selected, this.#basis);
       const risk = guessingRisk(this.#protectedDay, basis);
-      const outcome = risk < this.#threshold ? this.#approve(selected, basis, risk) : this.#refuse(selected, risk);
+      const outcome = risk < this.#threshold ? this.#approve(selected, basis, risk, aggregateSum) : this.#refuse(selected, risk);
       return this.#record(outcome);
     }
 
-    #approve(days, basis, risk) {
+    #approve(days, basis, risk, aggregateSum) {
+      const sum = aggregateSum(days);
+      if (!Number.isSafeInteger(sum)) throw new RangeError("Invalid aggregate from wallet.");
       this.#basis = basis;
-      const sum = sumReadings(days);
       return { approved: true, days, risk, sum, average: sum / days.length, alternative: null };
     }
 

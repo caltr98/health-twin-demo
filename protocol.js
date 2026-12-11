@@ -6,12 +6,12 @@
 
   const actors = ["Patient assistant", "Health twin", "Control-SC", "Clinician agent", "Access log"];
   const steps = [
-    ["Load the synthetic week", 1, 1],
+    ["Verify wearable credentials", 1, 1],
     ["Set disclosure limits", 0, 2],
     ["Ask for an average", 3, 2],
     ["Calculate cumulative risk", 2, 2],
     ["Log the decision", 2, 4],
-    ["If approved, compute the mean", 2, 1],
+    ["Combine encrypted readings", 2, 1],
     ["Deliver the private answer", 1, 3],
     ["If refused, look for a safer set", 2, 3]
   ];

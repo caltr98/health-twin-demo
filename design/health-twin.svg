@@ -153,12 +153,12 @@
         </g>
         <g data-cell-id="head1">
           <text font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" fill="#213E35" text-anchor="start">
-            <tspan x="89" y="282.65">Load the synthetic week</tspan>
+            <tspan x="89" y="282.65">Verify wearable credentials</tspan>
           </text>
         </g>
         <g data-cell-id="sub1">
           <text font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="normal" fill="#4F6259" text-anchor="start">
-            <tspan x="89" y="311.25">The private twin holds one reading per day.</tspan>
+            <tspan x="89" y="311.25">Each wearable signs an encrypted reading.</tspan>
           </text>
         </g>
         <g data-cell-id="local1">
@@ -173,7 +173,7 @@
         </g>
         <g data-cell-id="msg1">
           <text font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="normal" fill="#285F4C" text-anchor="start">
-            <tspan x="825" y="288.4">local data</tspan>
+            <tspan x="825" y="288.4">signed VC</tspan>
           </text>
         </g>
         <g data-cell-id="num2">
@@ -306,12 +306,12 @@
         </g>
         <g data-cell-id="head6">
           <text font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="bold" fill="#213E35" text-anchor="start">
-            <tspan x="89" y="687.65">If approved, compute the mean</tspan>
+            <tspan x="89" y="687.65">Combine encrypted readings</tspan>
           </text>
         </g>
         <g data-cell-id="sub6">
           <text font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="normal" fill="#4F6259" text-anchor="start">
-            <tspan x="89" y="716.25">The twin uses only the days in the authorized request.</tspan>
+            <tspan x="89" y="716.25">Decrypt the authorized sum. Divide by the day count.</tspan>
           </text>
         </g>
         <g data-cell-id="message6">

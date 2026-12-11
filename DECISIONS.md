@@ -1,5 +1,7 @@
 # Approved demo settings
 
+The owner approved a watch for Monday to Wednesday and a band for Thursday to Sunday. Each synthetic wearable issues one ES256-signed VC per reading under its own did:web identifier. Ciphertexts share a 2048-bit Paillier key, and the twin decrypts the combined sum after authorization. The wallet bundles both DID documents and device profiles for offline use. Each assistant publishes an A2A 1.0 Agent Card for its local interface. The homomorphic-signature proof remains a research deliverable.
+
 The owner replaced the fixed walkthrough with an open scenario. The patient chooses any protected day and limit, then hands over to the clinician. Decisions provide an inline explanation and any available counteroffer. Hints and their arrows appear when requested. Only the patient sees the policy editor.
 
 The owner approved a patient-first, visitor-paced walkthrough. It opens on the patient's week, requires explicit actions to protect Sunday and set the 50% guessing limit, and waits for the visitor to switch to the clinician. Reading checkpoints keep the relevant evidence and OK control lit while the rest of the interface is dim. Each request runs only when submitted; the tutorial ends at the ledger.

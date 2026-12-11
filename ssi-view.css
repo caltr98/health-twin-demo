@@ -1,0 +1,58 @@
+#ssi-wallet, #ssi-receipt { min-width: 0; }
+.ssi-details {
+  border-top: 1px solid var(--line);
+  padding: .6rem 0;
+  font-size: .88rem;
+  color: var(--ink);
+}
+.ssi-details summary { font-weight: 600; cursor: pointer; }
+.ssi-details > p { margin: .65rem 0; }
+.ssi-details table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: .8rem 0;
+  font-variant-numeric: tabular-nums;
+}
+.ssi-details th, .ssi-details td {
+  text-align: left;
+  overflow-wrap: anywhere;
+  padding: .2rem .32rem;
+  border-bottom: 1px solid var(--line);
+}
+.ssi-details thead th { color: var(--soft); font-size: .78rem; }
+.ssi-details tbody th { padding-inline-start: 0; }
+.ssi-details tbody button {
+  min-height: 36px;
+  padding: .2rem .4rem;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: var(--accent);
+  background: transparent;
+}
+.ssi-details tbody button[aria-pressed="true"] { border-color: var(--accent); background: var(--pale); font-weight: 650; }
+.ssi-details h4 { font-size: 1rem; margin: .9rem 0 .4rem; }
+.ssi-fields {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+  gap: .3rem .8rem;
+  margin: .6rem 0 .8rem;
+}
+.ssi-fields dt { font-weight: 600; color: var(--soft); }
+.ssi-fields dd { margin: 0; overflow-wrap: anywhere; }
+.ssi-details pre {
+  margin: .5rem 0;
+  padding: .65rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--paper);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: .78rem/1.5 var(--mono);
+}
+#ssi-credential > .secondary { margin-bottom: .6rem; }
+#ssi-resolved { margin-block: .6rem; padding-inline-start: .65rem; border-inline-start: 2px solid var(--accent); }
+#ssi-resolved p { margin: .5rem 0; }
+@media (max-width: 440px) {
+  .ssi-fields { display: block; }
+  .ssi-fields dd + dt { margin-top: .35rem; }
+}

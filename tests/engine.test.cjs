@@ -129,3 +129,16 @@ test("a broken selection cannot create a disclosure or ledger entry", () => {
   for (const bad of [[], Array(1), [0, 0], ["Tue"], [7], [-1], [1.5], null]) assert.throws(() => session.request(bad));
   assert.deepEqual(session.ledger, []);
 });
+
+test("a refusal never calls the aggregate provider and a failed decryption records no release", () => {
+  const session = engine.create();
+  const prior = session.currentRisk();
+  assert.throws(() => session.request(week, () => { throw new Error("unavailable"); }), /unavailable/);
+  assert.deepEqual(session.ledger, []);
+  close(session.currentRisk(), prior);
+  assert.equal(session.request(week, () => 451).sum, 451);
+  const refused = session.request(six, () => assert.fail("refusals must skip decryption"));
+  assert.equal(refused.approved, false);
+  assert.equal("sum" in refused, false);
+  assert.equal(session.ledger.length, 2);
+});

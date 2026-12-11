@@ -6,7 +6,7 @@ A clinician wants a heart-rate average. The next average may reveal an individua
 
 ## Run locally
 
-Download the [source ZIP](https://github.com/caltr98/health-twin-demo/archive/refs/heads/main.zip), extract the folder, and open **index.html** in a browser. The demo runs offline without a build, package installation, or API key. To get the same files using Git:
+Download the [source ZIP](https://github.com/caltr98/health-twin-demo/archive/refs/heads/main.zip), extract the folder, and open **index.html** in a modern browser with Web Crypto (tested in Chrome). The demo runs offline without a build, package installation, or API key. To get the same files using Git:
 
 ```sh
 git clone https://github.com/caltr98/health-twin-demo.git
@@ -19,11 +19,17 @@ If you prefer a local web server, run the following command inside that folder w
 python -m http.server 8765 --bind 127.0.0.1
 ```
 
+## Follow a reading back to its wearable
+
+In the patient’s wallet, expand **Wearable credentials (7)**. Open Wednesday, then Thursday to see the change from watch to band. Each device signs a Verifiable Credential (VC) containing the day, unit, encrypted heart rate and encryption-key ID. Expand **Signed VC payload (JSON)** to inspect it. **Resolve wearable DID** shows the key authorized to sign credentials and the linked device profile. Offline, the demo resolves against the bundled documents. The same [watch DID document](ssi/devices/watch/did.json) and [band DID document](ssi/devices/band/did.json) are published on GitHub Pages.
+
+At the assistant desk, expand **Agent Card** for the selected role. The [patient card](ssi/agents/patient/agent-card.json) and [clinician card](ssi/agents/clinician/agent-card.json) describe their skills, example commands and local A2A interface.
+
 ## Try a privacy decision
 
 Start in the patient’s wallet and choose any protected day and guessing limit. Select **Switch to the clinician** to request an average over any combination of days. Each decision stays on screen with **Why?** and, when available, a button to request a shorter window. **Show hint** offers help if you want it.
 
-For a reproducible example, leave Sunday protected at 50%. Request the full week (451/7 bpm), then Monday through Saturday. The second answer would expose Sunday exactly, so the twin refuses. Accept the Monday–Thursday counteroffer to see why it passes (257/4 bpm; modeled guessing chance 45.97%). These three actions produce three simulated ledger entries.
+For a reproducible example, leave Sunday protected at 50%. Request the full week (451/7 bpm), then Monday through Saturday. The second answer would expose Sunday exactly, so the twin refuses. Accept the Monday–Thursday counteroffer to see why it passes (257/4 bpm; modeled guessing chance 45.97%). These three actions produce three simulated ledger entries. Expand **Encrypted aggregate receipt** on either approval. The twin multiplies the authorized Paillier ciphertexts, decrypts their sum and divides by the day count. A refusal skips aggregation. The wearable signatures authenticate each input. A proof that lets a clinician independently verify the released sum remains part of the research proposal.
 
 At a 60% limit, a five-day substitute is permissible after the full week (52.05% guessing chance). At 50%, that window is refused; the four-day substitute yields 45.97%. Counteroffers use subsets of the original request, preferring the greatest number of days that pass. The user chooses whether to request the substitute.
 
@@ -38,7 +44,7 @@ Select **Show privacy formulas** to see how the model evaluates the selected day
 - [Proposal including source notes and technical checks](proposal/README.md)
 - [Editable draw.io design and preview](design/README.md)
 
-Run `node --test` from a clean checkout for the automated tests (Node 20+; no npm install). Opening the app itself does not require Node.
+Run `node --test` from a clean checkout for the automated tests (Node 20+; no npm install). Opening the app itself does not require Node. To issue a separate synthetic fixture set with fresh keys, run `node ssi/generate.cjs ./generated-fixtures` with an empty output directory. The checked-in fixtures reproduce the published example.
 
 ## Reviews of the live demo
 

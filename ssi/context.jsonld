@@ -1,0 +1,27 @@
+{
+  "@context": {
+    "@version": 1.1,
+    "id": "@id",
+    "type": "@type",
+    "EncryptedHeartRateCredential": "https://caltr98.github.io/health-twin-demo/ssi/context.jsonld#EncryptedHeartRateCredential",
+    "EncryptedHeartRateReading": "https://caltr98.github.io/health-twin-demo/ssi/context.jsonld#EncryptedHeartRateReading",
+    "WearableDeviceProfile": "https://caltr98.github.io/health-twin-demo/ssi/context.jsonld#WearableDeviceProfile",
+    "weekday": "https://caltr98.github.io/health-twin-demo/ssi/context.jsonld#weekday",
+    "ciphertext": "https://caltr98.github.io/health-twin-demo/ssi/context.jsonld#ciphertext",
+    "unit": "https://caltr98.github.io/health-twin-demo/ssi/context.jsonld#unit",
+    "sensor": "https://caltr98.github.io/health-twin-demo/ssi/context.jsonld#sensor",
+    "model": "https://caltr98.github.io/health-twin-demo/ssi/context.jsonld#model",
+    "manufacturer": "https://caltr98.github.io/health-twin-demo/ssi/context.jsonld#manufacturer",
+    "dayIndex": "https://caltr98.github.io/health-twin-demo/ssi/context.jsonld#dayIndex",
+    "name": "https://schema.org/name",
+    "controller": {
+      "@id": "https://w3id.org/security#controller",
+      "@type": "@id"
+    },
+    "paillierKey": {
+      "@id": "https://caltr98.github.io/health-twin-demo/ssi/context.jsonld#paillierKey",
+      "@type": "@id"
+    },
+    "deviceType": "https://caltr98.github.io/health-twin-demo/ssi/context.jsonld#deviceType"
+  }
+}

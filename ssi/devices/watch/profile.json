@@ -1,0 +1,12 @@
+{
+  "@context": "https://caltr98.github.io/health-twin-demo/ssi/context.jsonld",
+  "id": "https://caltr98.github.io/health-twin-demo/ssi/devices/watch/profile.json",
+  "type": "WearableDeviceProfile",
+  "name": "Study Watch",
+  "deviceType": "wristwatch",
+  "manufacturer": "Synthetic Study Devices",
+  "model": "SW-01",
+  "sensor": "Optical heart-rate sensor",
+  "unit": "bpm",
+  "controller": "did:web:caltr98.github.io:health-twin-demo:ssi:devices:watch"
+}

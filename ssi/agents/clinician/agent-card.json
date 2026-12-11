@@ -1,0 +1,45 @@
+{
+  "name": "Clinician’s agent",
+  "description": "Local scripted requester for the clinician.",
+  "version": "1.0.0",
+  "supportedInterfaces": [
+    {
+      "url": "health-twin://agents/clinician",
+      "protocolBinding": "HealthTwinBrowser",
+      "protocolVersion": "1.0"
+    }
+  ],
+  "capabilities": {},
+  "defaultInputModes": [
+    "text/plain"
+  ],
+  "defaultOutputModes": [
+    "text/plain"
+  ],
+  "skills": [
+    {
+      "id": "request-average",
+      "name": "Request an exact average",
+      "description": "Ask for an average over selected days. The twin checks the request against the patient’s policy.",
+      "tags": [
+        "aggregate",
+        "privacy"
+      ],
+      "examples": [
+        "Average the full week",
+        "Average Mon, Wed and Fri"
+      ]
+    },
+    {
+      "id": "explain-decision",
+      "name": "Explain the last decision",
+      "description": "Explain an approval or refusal using the policy in force for that request.",
+      "tags": [
+        "privacy"
+      ],
+      "examples": [
+        "Why?"
+      ]
+    }
+  ]
+}

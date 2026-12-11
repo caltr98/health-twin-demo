@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://caltr98.github.io/health-twin-demo/ssi/reading.schema.json",
+  "type": "object",
+  "required": [
+    "@context",
+    "id",
+    "type",
+    "issuer",
+    "validFrom",
+    "credentialSchema",
+    "credentialSubject"
+  ],
+  "properties": {
+    "@context": {
+      "const": [
+        "https://www.w3.org/ns/credentials/v2",
+        "https://caltr98.github.io/health-twin-demo/ssi/context.jsonld"
+      ]
+    },
+    "type": {
+      "const": [
+        "VerifiableCredential",
+        "EncryptedHeartRateCredential"
+      ]
+    },
+    "credentialSubject": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "EncryptedHeartRateReading"
+        },
+        "id": {
+          "const": "https://caltr98.github.io/health-twin-demo/ssi/subjects/synthetic-patient"
+        },
+        "dayIndex": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        },
+        "weekday": {
+          "enum": [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday",
+            "Saturday",
+            "Sunday"
+          ]
+        },
+        "unit": {
+          "const": "bpm"
+        },
+        "paillierKey": {
+          "type": "string",
+          "format": "uri"
+        },
+        "ciphertext": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*$",
+          "maxLength": 1234
+        }
+      },
+      "required": [
+        "type",
+        "id",
+        "dayIndex",
+        "weekday",
+        "unit",
+        "paillierKey",
+        "ciphertext"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

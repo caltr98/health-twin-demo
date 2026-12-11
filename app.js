@@ -12,6 +12,18 @@ const threshold = () => Number(byId("limit").value);
 let session = TwinEngine.create();
 let selected = [...allDays];
 let latest = null;
+let verifiedWallet = null;
+
+async function initializeWallet() {
+  try {
+    verifiedWallet = await TwinSSI.verifyWallet();
+  } catch {
+    byId("ssi-status").textContent = "Wearable signatures could not be verified. Reload the demo in a browser with Web Crypto to request an average.";
+    return;
+  }
+  byId("ssi-status").hidden = true;
+  renderRole(); refresh(); quickActions();
+}
 
 function reportAction(name, detail) {
   document.dispatchEvent(new CustomEvent("twin:"+name, {detail}));
@@ -84,7 +96,7 @@ function updateDayButton(button,index) {
 function updateSelection() {
   [...byId("days").children].forEach(updateDayButton);
   byId("selection").textContent = selected.length ? selected.length+" of 7 days selected" : "Choose at least one day.";
-  byId("submit-days").disabled = !selected.length;
+  byId("submit-days").disabled = !selected.length || !verifiedWallet;
 }
 
 function updateCurrentRisk() {
@@ -108,7 +120,7 @@ function updateLog() {
 
 function refresh() {
   updateSelection();
-  renderPlot();
+  if (role() === "patient") renderPlot();
   updateCurrentRisk();
   TwinFormula.update(session, selected, protectedDay(), threshold());
   updateLog();
@@ -123,13 +135,33 @@ function setPolicy() {
   reportAction("policy");
 }
 
+function evaluateRequest(indices) {
+  let receipt = null;
+  const result = session.request(indices, approvedDays => {
+    receipt = TwinSSI.aggregate(verifiedWallet, approvedDays);
+    return receipt.sum;
+  });
+  return {result, receipt};
+}
+
 function runRequest(indices) {
+  if (!verifiedWallet) return say("Clinician’s agent", byId("ssi-status").textContent);
   const acceptingOffer = document.activeElement?.id === "quick-counteroffer";
   const priorReleases = session.ledger.filter(event => event.approved).map(event => event.days);
   selected = [...indices];
   const exact = session.preview(indices).deviation === 0;
-  const result = session.request(indices);
-  latest = {result, day:protectedDay(), limit:threshold(), exact, id:session.ledger.length};
+  let evaluation;
+  try {
+    evaluation = evaluateRequest(indices);
+  } catch {
+    latest = null;
+    byId("decision").hidden = true;
+    TwinSSIView.renderReceipt(null);
+    quickActions();
+    return say("Clinician’s agent", "The encrypted aggregate could not be read. No answer was released.");
+  }
+  const {result, receipt} = evaluation;
+  latest = {result, receipt, day:protectedDay(), limit:threshold(), exact, id:session.ledger.length};
   latest.reason = TwinAssistant.explainDecision(result,latest.day,latest.limit,exact,priorReleases);
   showOutcome();
   TwinProtocol.request(result);
@@ -163,6 +195,7 @@ function showOutcome() {
   byId("decision").hidden=false;
   byId("decision-why").open=false;
   byId("decision-reason").textContent=latest.reason;
+  TwinSSIView.renderReceipt(latest.receipt);
 }
 
 function explain() {
@@ -181,7 +214,10 @@ function applyCommand(parsed) {
 function submitText(text) {
   if (!text.trim()) return say("Assistant desk","Enter a command or choose one below.");
   say("You",text);
-  applyCommand(TwinAssistant.parse(text,role()));
+  TwinAgentCards.send(role(), text, parsed => {
+    applyCommand(parsed);
+    return byId("messages").lastElementChild.querySelector("span").textContent;
+  });
 }
 
 function promptButton(prompt) {
@@ -197,6 +233,7 @@ function quickActions() {
   const suggestions = byId("suggestions");
   if (suggestions.dataset.role !== role()) suggestions.replaceChildren(...prompts.map(promptButton));
   suggestions.dataset.role = role();
+  for (const button of suggestions.children) button.disabled = !patient && !verifiedWallet;
   const canOffer = !patient && latest?.result.alternative && selectedPolicyUnchanged();
   byId("offer").replaceChildren(...(canOffer ? [alternativeButton()] : []));
   byId("command").placeholder = role()==="patient" ? "Protect Wednesday" : "Average Mon through Fri";
@@ -217,8 +254,12 @@ function renderRole() {
   const patient = role() === "patient";
   byId("patient-policy").hidden = !patient;
   byId("plot").hidden = !patient;
+  byId("ssi-wallet").hidden = !patient;
+  if (patient) renderPlot(); else byId("plot").replaceChildren();
+  if (patient && verifiedWallet) TwinSSIView.renderWallet(verifiedWallet); else TwinSSIView.clearWallet();
+  TwinAgentCards.render(role());
   byId("request-controls").hidden = patient;
-  byId("view-label").textContent = patient ? "Patient’s private wallet" : "Clinician’s view";
+  byId("view-label").textContent = patient ? "Self-sovereign identity wallet" : "Clinician’s view";
   byId("window-title").textContent = patient ? "My weekly readings" : "Request an average";
   byId("role-switch").textContent = patient ? "Switch to the clinician" : "Return to my wallet";
   byId("scenario").textContent = patient ? "Your clinician would like a weekly heart-rate average. Which daily reading would you like to protect?" : "You’re following a patient’s heart rate. Which days would help you see the trend?";
@@ -243,6 +284,7 @@ function resetSimulation() {
   byId("outcome").textContent=""; byId("outcome").classList.remove("refused");
   byId("decision").hidden=true; byId("decision-why").open=false;
   document.querySelector(".model").open = false;
+  TwinSSIView.renderReceipt(null);
   TwinProtocol.reset();
   renderRole(); refresh(); quickActions();
   reportAction("reset");
@@ -258,3 +300,4 @@ byId("flow-link").addEventListener("click",viewRequestFlow);
 byId("reset").addEventListener("click",resetSimulation);
 byId("chat-form").addEventListener("submit",event=>{event.preventDefault(); const text=byId("command").value; byId("command").value=""; submitText(text);});
 resetSimulation();
+initializeWallet();

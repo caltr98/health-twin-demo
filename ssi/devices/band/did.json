@@ -1,0 +1,33 @@
+{
+  "@context": [
+    "https://www.w3.org/ns/did/v1",
+    "https://w3id.org/security/jwk/v1",
+    {
+      "WearableProfileService": "https://caltr98.github.io/health-twin-demo/ssi/context.jsonld#WearableProfileService"
+    }
+  ],
+  "id": "did:web:caltr98.github.io:health-twin-demo:ssi:devices:band",
+  "verificationMethod": [
+    {
+      "id": "did:web:caltr98.github.io:health-twin-demo:ssi:devices:band#5lrHqhxn4uRIOSpjvvQ0rtkDU8UVfXcRQ87xzdbUdC0",
+      "type": "JsonWebKey",
+      "controller": "did:web:caltr98.github.io:health-twin-demo:ssi:devices:band",
+      "publicKeyJwk": {
+        "kty": "EC",
+        "x": "7iA5tbB_nPLHnkd5RY0UFlCFNiT4aaQBvmW3_c9vhgQ",
+        "y": "DI0xJ2qR1ER_0RMzqbyl2HnZQFJN-8bd-zYsyOUMbpM",
+        "crv": "P-256"
+      }
+    }
+  ],
+  "assertionMethod": [
+    "did:web:caltr98.github.io:health-twin-demo:ssi:devices:band#5lrHqhxn4uRIOSpjvvQ0rtkDU8UVfXcRQ87xzdbUdC0"
+  ],
+  "service": [
+    {
+      "id": "did:web:caltr98.github.io:health-twin-demo:ssi:devices:band#device-profile",
+      "type": "WearableProfileService",
+      "serviceEndpoint": "https://caltr98.github.io/health-twin-demo/ssi/devices/band/profile.json"
+    }
+  ]
+}

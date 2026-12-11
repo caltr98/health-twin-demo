@@ -10,6 +10,14 @@ The visitor acts as a patient and as a clinician’s requester across one synthe
 | Disclosure check | Compare the probability of one optimal guess within ±2 bpm with the patient's threshold. All earlier approved answers are available to a single pooled observer. |
 | Simulated public ledger | One record per request, including refusals. Each record contains a sequence number, requested days and decision. Private averages appear in the assistant desk. Session data is held in browser memory and clears on reset or reload. |
 
+## Credential and agent formats
+
+Each day has a pre-issued [VC-JWT](../ssi/readings/) with an ES256 signature. Its [reading schema](../ssi/reading.schema.json) identifies the day, bpm unit, ciphertext and shared Paillier key. On startup the wallet verifies all seven signatures against the assertion methods in the two bundled did:web documents. The service link on each DID identifies a public synthetic device profile. The profile describes its model and sensor. The wallet verifies issuer control of the signing key, while hardware certification would require separate evidence.
+
+For an approved request, the twin multiplies only the selected ciphertexts modulo n² under a common 2048-bit Paillier key. The result decrypts to the sum. A rejected request produces neither an encrypted aggregate nor a numerical answer. Each approved receipt gives the day count, sum and exact mean. The source ships the **synthetic decryption key** to reproduce this experiment offline. Anyone with the source can recover the example readings. Real patient data would require private key custody.
+
+Both [A2A Agent Cards](../ssi/agents/README.md) advertise an in-browser binding. Typed assistant commands and suggested messages use local handlers. The website hosts their static metadata and the scripts run on the visitor’s device.
+
 ## Calculation
 
 The teaching model assumes seven independent Gaussian readings with a public standard deviation of 4 bpm. The fixed synthetic values are used to compute answers; approvals depend on the days requested and previously authorized. The example assumes no additional private side information.
@@ -23,4 +31,4 @@ P(within 2 bpm) = erf(2 / (sqrt(2) × s))
 
 If s = 0, the day is exactly recoverable and its guessing probability is 1. The conditional mean maximizes the success probability. Release requires a probability strictly below the selected limit. Duplicate queries do not increase the span. Only authorized queries count as disclosures. Declining a request still creates a metadata log entry.
 
-The simulated ledger is mutable local application state. The browser does not implement credential issuance, homomorphic signatures, clinical decisions, real model inference or a live blockchain. The diagram distinguishes the research architecture from this release.
+The simulated ledger is mutable local application state. The fixture generator issues the sample credentials. The separate proposal for homomorphic signatures would let recipients verify an aggregate independently of the twin. Clinical decisions, live model inference and a networked blockchain remain outside the demo.

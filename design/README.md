@@ -8,9 +8,9 @@ The diagram follows one request from a clinician's assistant to the numerical an
 
 ## Reading the sequence
 
-1. The synthetic week contains seven heart-rate readings. The patient assistant sets the protected day and guessing threshold.
+1. The twin verifies seven signed reading credentials, including three from a watch and four from a band. Each issuer DID leads to its signing key and device profile. The patient assistant sets the protected day and guessing threshold.
 2. The clinician assistant requests an average for selected days. The risk check considers the candidate together with every authorized release, including information that recipients could share.
-3. The simulated log records the selected days and the decision. An approval returns a numerical mean in the private response. A refusal withholds it. A suggested alternative goes through its own check before release.
+3. The simulated log records the selected days and the decision. On approval, the twin combines the selected Paillier ciphertexts, decrypts the sum and returns the mean in the private response. A refusal withholds it. A suggested alternative goes through its own check before release.
 
 For example, after receiving the average for all seven days, a recipient who also knows the first six days' average could compute Sunday's reading as seven times the weekly average minus six times the shorter average. At a 50% limit, this second request fails. The mean over the first four days is one possible substitute. Under the demo's independent Gaussian model with standard deviation 4 bpm and tolerance ±2 bpm, this substitute leaves roughly a 46% chance of guessing Sunday's reading within tolerance.
 
@@ -20,6 +20,6 @@ This original drawing adapts the project author's **CAVSExteended.drawio**, spec
 
 ## Demo and proposed system
 
-In this artifact both assistants are deterministic local stubs. The wallet, risk check and simulated public log share one browser session. The private answer and public log are separate views of synthetic data, so anyone running the demo can inspect its source and state. Refused requests appear in the log while only approved queries contribute to prior exposure.
+Both assistants publish A2A Agent Cards describing their roles, skills and local message interfaces. Deterministic stubs handle their commands. The wallet, risk check and simulated public log share one browser session. The private answer and public log are separate views of synthetic data, so anyone running the demo can inspect its source and state. Refused requests appear in the log while only approved queries contribute to prior exposure.
 
 The proposal adds credentials from actual wearables, homomorphic signatures over readings, an independently verifiable aggregate and a blockchain contract. Deploying those components and benchmarking external AI models are separate implementation tasks.
