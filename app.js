@@ -188,6 +188,7 @@ function promptButton(prompt) {
 }
 
 function quickActions() {
+  byId("patient-policy").hidden = role() !== "patient";
   const prompts = role()==="patient" ? ["Protect Wednesday","Why?"] : ["Average the full week","Average Mon to Sat","Why?"];
   const buttons = prompts.map(promptButton);
   if (role()==="clinician" && latest?.result.alternative && selectedPolicyUnchanged()) buttons.push(alternativeButton());

@@ -82,6 +82,7 @@ button:hover:not(:disabled){filter:brightness(.93)}
 .primary span{margin-left:7px}
 .muted{font-size:.85rem}
 .policy{border-top:1px solid var(--line);margin-top:18px;padding-top:16px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px}
+.policy[hidden]{display:none}
 .settings{display:flex;flex-wrap:wrap;gap:10px}
 .settings label{display:grid;gap:3px}
 .settings select,#role{min-height:38px;padding:4px 8px;font-size:.85rem}
