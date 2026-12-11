@@ -197,6 +197,7 @@ byId("protected-day").addEventListener("change",setPolicy);
 byId("limit").addEventListener("change",setPolicy);
 byId("role").addEventListener("change",quickActions);
 byId("submit-days").addEventListener("click",requestSelected);
+byId("flow-link").addEventListener("click",()=>{if (latest) TwinProtocol.request(latest.result);});
 byId("reset").addEventListener("click",resetSimulation);
 byId("chat-form").addEventListener("submit",event=>{event.preventDefault(); const text=byId("command").value; byId("command").value=""; submitText(text);});
 resetSimulation();
