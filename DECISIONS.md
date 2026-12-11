@@ -1,5 +1,7 @@
 # Approved demo settings
 
+On 11 December 2026 the owner requested the Analisi Scacchi and Ace Combat walkthrough again. Restore the first-visit spotlight, arrows, hangar motion, patient-led policy setup, manual handover and decision checkpoints. The wallet checkpoint supports inspecting the current wearable credentials.
+
 The owner approved a watch for Monday to Wednesday and a band for Thursday to Sunday. Each synthetic wearable issues one ES256-signed VC per reading under its own did:web identifier. Ciphertexts share a 2048-bit Paillier key, and the twin decrypts the combined sum after authorization. The wallet bundles both DID documents and device profiles for offline use. Each assistant publishes an A2A 1.0 Agent Card for its local interface. The homomorphic-signature proof remains a research deliverable.
 
 The owner replaced the fixed walkthrough with an open scenario. The patient chooses any protected day and limit, then hands over to the clinician. Decisions provide an inline explanation and any available counteroffer. Hints and their arrows appear when requested. Only the patient sees the policy editor.

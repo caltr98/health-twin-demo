@@ -17,7 +17,7 @@
   <div class="identity"><a class="lab-mark" href="https://sites.google.com/unipi.it/pisadltlaboratory" aria-label="Pisa DLT Lab website"><img src="design/pisa-dlt-lab.png" alt="" width="44" height="44"></a>
   <div><h1>Health Twin</h1><p>Calogero Turco · Pisa DLT Lab</p></div></div>
   <nav class="header-actions" aria-label="Demo controls">
-    <button id="tutorial-open" type="button" class="secondary" aria-expanded="false">Show hint</button>
+    <button id="tutorial-open" type="button" class="secondary" aria-expanded="false">Tutorial</button>
     <button id="theme-toggle" type="button" class="secondary" aria-pressed="false">Dark mode</button>
     <button id="reset" type="button" class="secondary">Reset simulation</button>
   </nav>
@@ -35,6 +35,10 @@
 <div class="request-row"><span id="selection" class="muted" aria-live="polite"></span><button type="button" class="primary" id="submit-days">Request average <span aria-hidden="true">→</span></button></div>
 </div>
 <div class="policy" id="patient-policy" hidden><div><p class="kicker">Patient’s policy</p><h3>Protect a daily reading</h3></div><div class="settings"><label>Protected day<select id="protected-day"></select></label><label>Guessing limit<select id="limit"><option value="0.5">50%</option><option value="0.6">60%</option></select></label></div><p id="prior" class="model-readout" aria-live="polite"></p></div>
+<div id="guide-patient-actions" hidden>
+  <button type="button" class="primary" id="guide-protect-sunday" hidden>Protect Sunday</button>
+  <button type="button" class="primary" id="guide-limit-50" hidden>Apply my 50% limit</button>
+</div>
 <div id="decision" hidden>
   <p id="outcome" class="outcome" role="status" tabindex="-1"></p>
   <details id="decision-why"><summary>Why?</summary><p id="decision-reason"></p></details>
