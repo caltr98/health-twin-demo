@@ -133,7 +133,7 @@ function runRequest(indices) {
   say("Clinician’s agent",TwinAssistant.reply(result,latest.day,latest.limit));
   refresh(); quickActions();
   reportAction("request", {approved:result.approved, id:latest.id, day:fullNames[latest.day], days:[...result.days],
-    risk:result.risk, limit:latest.limit, sum:result.sum});
+    risk:result.risk, limit:latest.limit, sum:result.sum, alternative:result.alternative});
 }
 
 function requestSelected() {
@@ -201,7 +201,9 @@ function selectedPolicyUnchanged() {
 
 function alternativeButton() {
   const alternative = [...latest.result.alternative];
-  return action("Request "+names(alternative),()=>{say("You","Accept the shorter window: "+names(alternative)+"."); runRequest(alternative);});
+  const button = action("Request "+names(alternative),()=>{say("You","Accept the shorter window: "+names(alternative)+"."); runRequest(alternative);});
+  button.id = "quick-counteroffer";
+  return button;
 }
 
 function resetSimulation() {

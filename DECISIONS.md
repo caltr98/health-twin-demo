@@ -1,5 +1,7 @@
 # Approved demo settings
 
+The owner extended the guided example to include the four-day counteroffer, requested arrows to the tutorial and its actions, and requested automatic startup on the first visit. The guide uses the existing 50% policy for this example and checks the clicked counteroffer through the same engine as the first two requests.
+
 The owner requested a clickable Analisi Scacchi spotlight for two consecutive requests. The tutorial highlights the full-week button and then the Monday–Saturday button, and explains the refusal when the twin returns it.
 
 The owner revised the tutorial to prompt the visitor at the point of action. The six topics now accompany the visitor's interactions with the simulation. Submitting a request during the tutorial uses the normal privacy check and ledger.
