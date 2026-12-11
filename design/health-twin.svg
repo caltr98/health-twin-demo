@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" style="background:#fcfdfb" version="1.1" width="1442px" height="962px" viewBox="0 0 1442 962" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" style="background:#fcfdfb" version="1.1" width="1442px" height="839px" viewBox="0 123 1442 839" role="img" aria-labelledby="title description">
   <title id="title">How the twin authorizes a weekly average</title>
   <desc id="description">A sequence diagram of the two scripted assistants, the trusted health twin, risk check and simulated public log. See the accompanying design README for the step-by-step flow.</desc>
   <defs/>
@@ -9,21 +9,6 @@
         <g data-cell-id="page">
           <g transform="translate(0.5,0.5)">
             <rect x="0" y="0" width="1440" height="960" fill="#fcfdfb" stroke="#fcfdfb" pointer-events="all"/>
-          </g>
-        </g>
-        <g data-cell-id="title">
-          <text font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="bold" fill="#163F35" text-anchor="start">
-            <tspan x="39" y="60.9">How the twin authorizes a weekly average</tspan>
-          </text>
-        </g>
-        <g data-cell-id="deck">
-          <text font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="normal" fill="#4F6259" text-anchor="start">
-            <tspan x="41" y="105.65">Two local assistant stubs query a synthetic week. The log shows decisions and the private response carries the approved mean.</tspan>
-          </text>
-        </g>
-        <g data-cell-id="toprule">
-          <g>
-            <path d="M 40 128 L 1400 128" fill="none" stroke="#163f35" stroke-width="2" stroke-miterlimit="10" pointer-events="stroke"/>
           </g>
         </g>
         <g data-cell-id="left-heading">
