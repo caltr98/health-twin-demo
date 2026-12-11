@@ -1,57 +1,168 @@
 "use strict";
 
 (() => {
-  const launcher = document.getElementById("tutorial-open");
-  if (!launcher) return;
-  const key = "health-twin.tutorial.seen";
+  const launcher = byId("tutorial-open");
+  const actions = byId("guide-patient-actions");
+  const seenKey = "health-twin.tutorial.seen";
   const hint = document.createElement("aside");
   hint.className = "guide-hint";
   hint.id = "guide-current";
-  hint.tabIndex = -1;
   hint.setAttribute("aria-labelledby", "guide-step-title");
   hint.innerHTML = `
     <div><small class="guide-count"></small><strong id="guide-step-title"></strong></div>
-    <p></p><button class="secondary" type="button" data-guide="close">Close tutorial</button>`;
-  const shade = document.createElement("div");
-  shade.className = "guide-shade";
-  shade.setAttribute("aria-hidden", "true");
-  const announcement = document.createElement("p");
-  announcement.className = "sr";
+    <p id="guide-step-text"></p>
+    <div class="guide-controls">
+      <button class="secondary" type="button" data-guide="close">Close tutorial</button>
+      <button class="primary" type="button" data-guide="ok">OK</button>
+    </div>`;
+  const ok = hint.querySelector("[data-guide=ok]");
+  const close = hint.querySelector("[data-guide=close]");
+  const shade = element("div", "", "guide-shade");
+  const arrow = element("span", "", "guide-arrow");
+  const announcement = element("p", "", "sr");
   announcement.setAttribute("role", "status");
-  const arrow = document.createElement("span");
-  arrow.className = "guide-arrow";
-  arrow.setAttribute("aria-hidden", "true");
+  [shade, arrow].forEach(node => node.setAttribute("aria-hidden", "true"));
   document.body.append(announcement);
-  const exit = hint.querySelector("button");
-  let active = false;
-  let weekly = null;
-  let refused = null;
+
+  const steps = {
+    wallet: ["Your wallet", "These are your readings", "Each point is one day’s heart rate. Your clinician wants a weekly average. Before sharing it, you can decide what someone may learn about Sunday."],
+    day: ["Your policy", "Choose Sunday as your protected day", "Tell your assistant which reading to protect. In this example you want to keep Sunday private when you share averages."],
+    limit: ["Your policy", "Set your guessing limit", "Choose how likely someone may be to guess your Sunday reading within two beats per minute. Apply 50% for this example."],
+    policy: ["Your policy", "Your assistant has saved your choices", () => `Your rule is to share an average only if the modeled chance of guessing your ${fullNames[protectedDay()]} reading within ±2 bpm stays below ${percent(threshold())}. Earlier answers count in every check.`],
+    handover: ["Hand over", "Let the clinician ask", "Your policy is in place. Hand over to the clinician’s agent when you are ready to try the first request."],
+    week: ["Clinician’s request", "Request the full week", "The clinician wants one average for routine follow-up. Ask the twin for Monday through Sunday."],
+    weekly: ["First decision", "The twin approved the weekly average", () => `The clinician received ${decision.sum}/7 bpm (about ${decision.average.toFixed(2)} bpm). With that answer, the modeled chance of guessing Sunday is ${percent(decision.risk)}, below your ${percent(decision.limit)} limit.`],
+    six: ["Clinician’s follow-up", "Request Monday through Saturday", "The weekly average has already been shared. Ask for the average over the same week with Sunday left out."],
+    refusal: ["Second decision", "The twin refused the six-day average", () => `The weekly total minus the six-day total would give Sunday’s reading exactly. Sharing this answer would put guessing success at ${percent(decision.risk)}, above your ${percent(decision.limit)} limit. The clinician received no average.`],
+    four: ["Counteroffer", "Try Monday through Thursday", "The twin has offered a shorter window. Request those four days to have the twin check the alternative before sharing it."],
+    approved: ["Third decision", "The twin approved the four-day average", () => `The clinician received ${decision.sum}/4 = ${decision.average.toFixed(2)} bpm. Subtracting the four-day total leaves Friday, Saturday and Sunday together. The modeled guessing chance is ${percent(decision.risk)}, below your ${percent(decision.limit)} limit.`],
+    ledger: ["Your access record", "Review the three decisions", "The ledger records the days requested and each decision. The two approved averages were sent in private. Finish when you have reviewed the entries."],
+    reset: ["Your existing history", "This example needs a fresh week", "Earlier disclosures change what the twin can share. Choose Reset simulation to clear this session and restart the example, or close the tutorial to keep your history."]
+  };
+  const checkpoints = {wallet:"day", policy:"handover", weekly:"six", refusal:"four", approved:"ledger"};
+  const patientActions = {day:"guide-protect-sunday", limit:"guide-limit-50", handover:"guide-handover"};
+  const requests = {week:"quick-week", six:"quick-six", four:"quick-counteroffer"};
+  const results = {week:"weekly", six:"refusal", four:"approved"};
+  const windows = {week:"0,1,2,3,4,5,6", six:"0,1,2,3,4,5", four:"0,1,2,3"};
+  let stage = null;
+  let decision = null;
   let target = null;
-  let completed = false;
+  let evidence = [];
+  let decisionIds = [];
   const layout = new ResizeObserver(positionArrow);
 
   function hasSeen() {
-    try { return localStorage.getItem(key) === "1"; }
+    try { return localStorage.getItem(seenKey) === "1"; }
     catch { return false; }
   }
 
   function remember() {
-    try { localStorage.setItem(key, "1"); }
-    catch { /* The guide remains available in this tab with storage disabled. */ }
+    try { localStorage.setItem(seenKey, "1"); }
+    catch { /* The guide also works without persistent browser storage. */ }
   }
 
   function begin() {
     remember();
-    completed = false;
-    active = true;
-    weekly = refused = null;
-    launcher.setAttribute("aria-expanded", "true");
-    launcher.textContent = "Back to tutorial";
-    guideAction();
+    decisionIds = [];
+    decision = null;
+    TwinWalkthrough.patientView();
+    setLauncher(true);
+    enter("wallet");
+  }
+
+  function setLauncher(active) {
+    launcher.setAttribute("aria-expanded", String(active));
+    launcher.textContent = active ? "Back to tutorial" : "Tutorial";
+  }
+
+  function showPatientAction(buttonId) {
+    actions.hidden = !buttonId;
+    for (const button of actions.querySelectorAll("button")) button.hidden = button.id !== buttonId;
+  }
+
+  function unmark() {
+    layout.disconnect();
+    arrow.remove();
+    if (target) { target.classList.remove("guide-target"); target.removeAttribute("aria-describedby"); }
+    evidence.forEach(node => node.classList.remove("guide-evidence"));
+    evidence = [];
+  }
+
+  function closeGuide() {
+    stage = null;
+    unmark();
+    showPatientAction(null);
+    shade.remove(); hint.remove(); announcement.textContent = "";
+    setLauncher(false); launcher.focus({preventScroll: true});
+  }
+
+  function enter(next) {
+    unmark();
+    stage = next;
+    showPatientAction(patientActions[stage]);
+    renderText();
+    placeStep();
+  }
+
+  function renderText() {
+    const [label, title, copy] = steps[stage];
+    hint.dataset.stage = stage;
+    hint.querySelector(".guide-count").textContent = "Tutorial · " + label;
+    hint.querySelector("strong").textContent = title;
+    hint.querySelector("p").textContent = typeof copy === "function" ? copy() : copy;
+    ok.hidden = !checkpoints[stage];
+    close.textContent = stage === "ledger" ? "Finish tutorial" : "Close tutorial";
+    announcement.textContent = title + ". " + hint.querySelector("p").textContent;
+  }
+
+  function ledgerEvidence() {
+    const ids = decisionIds.map(id => "Q" + String(id).padStart(2, "0"));
+    return [...byId("log").querySelectorAll(".entry")].filter(row => ids.includes(row.querySelector("code").textContent));
+  }
+
+  function placeStep() {
+    if (patientActions[stage]) return place(actions, byId(patientActions[stage]));
+    if (requests[stage]) return place(byId("suggestions"), byId(requests[stage]));
+    if (stage === "ledger") return place(byId("log"), close, ledgerEvidence());
+    if (stage === "reset") return place(document.querySelector("main"), byId("reset"));
+    if (stage === "policy") return place(document.querySelector(".policy"), ok, [document.querySelector(".settings")], true);
+    const reading = stage === "wallet" ? byId("plot") : byId("outcome");
+    place(reading, ok, [reading], true);
+  }
+
+  function place(anchor, button, visible = [], after = false) {
+    if (after) anchor.after(hint); else anchor.before(hint);
+    evidence = visible;
+    evidence.forEach(node => node.classList.add("guide-evidence"));
+    target = button;
+    spotlight();
+  }
+
+  function spotlight() {
+    document.body.append(shade, arrow);
+    target.classList.add("guide-target");
+    target.setAttribute("aria-describedby", "guide-step-text");
+    [target, hint, ...evidence].forEach(node => layout.observe(node));
+    returnToStep();
+  }
+
+  function returnToStep() {
+    target.focus({preventScroll:true});
+    revealStep();
+    positionArrow();
+  }
+
+  function revealStep() {
+    if (target.closest(".top")) return window.scrollTo({top:0, behavior:"instant"});
+    const nodes = [target, hint, ...evidence].map(node => node.getBoundingClientRect());
+    const top = document.querySelector(".top").getBoundingClientRect().bottom + 12;
+    const first = Math.min(...nodes.map(rect => rect.top));
+    const neededBottom = Math.max(target.getBoundingClientRect().bottom, hint.getBoundingClientRect().bottom);
+    window.scrollBy({top:Math.max(first - top, neededBottom - innerHeight + 12), behavior:"instant"});
   }
 
   function positionArrow() {
-    if (!target) return;
+    if (!stage || !target) return;
     const rect = target.getBoundingClientRect();
     const above = rect.left < arrow.offsetWidth + 8;
     arrow.classList.toggle("from-above", above);
@@ -59,135 +170,66 @@
     arrow.style.top = (above ? rect.top - arrow.offsetHeight - 8 : rect.top + rect.height / 2 - arrow.offsetHeight / 2) + "px";
   }
 
-  function unmark() {
-    layout.disconnect();
-    arrow.remove();
-    if (!target) return;
-    target.classList.remove("guide-target");
-    target.removeAttribute("aria-describedby");
-    target = null;
+  function confirm() {
+    let next = checkpoints[stage];
+    if (next === "four" && decision.alternative?.join(",") !== windows.four) next = "reset";
+    if (next) enter(next);
   }
 
-  function closeGuide() {
-    active = false;
-    unmark();
-    shade.remove();
-    hint.remove();
-    announcement.textContent = "";
-    launcher.setAttribute("aria-expanded", "false");
-    launcher.textContent = "Tutorial";
-    launcher.focus({preventScroll: true});
-  }
-
-  function writeHint(label, title, text) {
-    hint.querySelector(".guide-count").textContent = label;
-    hint.querySelector("strong").textContent = title;
-    hint.querySelector("p").textContent = text;
-    exit.textContent = completed ? "Finish tutorial" : "Close tutorial";
-    announcement.textContent = title + ". " + text;
-  }
-
-  function mark(button, anchor) {
-    unmark();
-    anchor.before(hint);
-    document.body.append(shade);
-    target = button;
-    target.classList.add("guide-target");
-    target.setAttribute("aria-describedby", "guide-current");
-    target.focus({preventScroll:true});
-    document.body.append(arrow);
-    layout.observe(target);
-    layout.observe(hint);
-    revealStep();
-    positionArrow();
-  }
-
-  function revealStep() {
-    if (target.closest(".top")) return window.scrollTo({top:0, behavior:"instant"});
-    const headerBottom = document.querySelector(".top").getBoundingClientRect().bottom;
-    const promptTop = hint.getBoundingClientRect().top;
-    const buttonBottom = target.getBoundingClientRect().bottom;
-    const shift = Math.max(promptTop - headerBottom - 12, buttonBottom - window.innerHeight + 12);
-    window.scrollBy({top:shift, behavior:"instant"});
-  }
-
-  function setup(id, anchor, title, text) {
-    writeHint("Tutorial · Set up", title, text);
-    mark(byId(id), anchor);
-  }
-
-  function guideAction() {
-    if (!active || completed) return;
-    if (protectedDay() !== 6) return setup("protected-day", document.querySelector(".policy"), "Choose Sunday", "Protect Sunday so you can test what two overlapping averages reveal about that day.");
-    if (threshold() !== 0.5) return setup("limit", document.querySelector(".policy"), "Choose the 50% limit", "This example uses 50%. At 60% the twin can already offer five days.");
-    if (!weekly && session.risk(allDays) >= threshold()) return setup("reset", document.querySelector("main"), "Start with a fresh week", "Earlier answers already make the weekly average unsafe. Reset simulation to clear this session, or close the tutorial to keep it.");
-    if (role() !== "clinician") return setup("role", byId("role"), "Choose the clinician’s agent", "The clinician’s agent can request and accept the shorter window.");
-    if (refused && selectedPolicyUnchanged() && latest?.id === refused.id) return promptCounteroffer();
-    promptRequest();
-  }
-
-  function promptRequest() {
-    const title = weekly ? "Request Monday through Saturday" : "Request the full week";
-    const text = weekly ? "The twin approved the full-week average (" + weekly.sum + "/7 bpm). Use Average Mon to Sat to request the same week without Sunday." : "Select Average the full week. The clinician’s agent will ask the twin for all seven days together.";
-    writeHint(weekly ? "Tutorial · 2 / 3" : "Tutorial · 1 / 3", title, text);
-    mark(byId(weekly ? "quick-six" : "quick-week"), byId("suggestions"));
-  }
-
-  function promptCounteroffer() {
-    if (!isFourDays(refused.alternative)) return setup("reset", document.querySelector("main"), "Start with a fresh week", "Earlier releases changed the counteroffer. Reset the simulation for the Monday–Thursday example, or close the tutorial to keep your history.");
-    const reason = "The twin refused six days: subtracting their total from the weekly total would reveal Sunday exactly. Click the four-day counteroffer to test it against the same limit.";
-    writeHint("Tutorial · 3 / 3", "Try Monday through Thursday", reason);
-    mark(byId("quick-counteroffer"), byId("suggestions"));
-  }
-
-  function isFourDays(selection) {
-    return selection?.join(",") === "0,1,2,3";
-  }
-
-  function showApproval(result) {
-    completed = true;
-    unmark();
-    shade.remove();
-    byId("suggestions").before(hint);
-    const reason = "Subtracting the four-day total from the weekly total leaves Friday, Saturday and Sunday together. The model puts the chance of guessing Sunday within ±2 bpm at " + percent(result.risk) + ", below your " + percent(result.limit) + " limit.";
-    writeHint("Tutorial · Result", "Monday to Thursday was approved (" + result.sum + "/4 bpm)", reason);
-    hint.focus({preventScroll:true});
-    hint.scrollIntoView({block:"center", behavior:"instant"});
+  function handOver() {
+    if (stage !== "handover") return;
+    enter(session.risk(allDays) < threshold() ? "week" : "reset");
   }
 
   function onRequest({detail}) {
-    if (!active || completed) return;
-    if (refused && detail.approved && detail.day === "Sunday" && isFourDays(detail.days)) return showApproval(detail);
-    refused = weekly && !detail.approved && detail.day === "Sunday" && detail.days.join(",") === "0,1,2,3,4,5" ? detail : null;
-    if (detail.approved && detail.day === "Sunday" && detail.days.length === 7) weekly = detail;
-    guideAction();
+    if (!requests[stage] || detail.days.join(",") !== windows[stage] || detail.day !== "Sunday") return;
+    if (detail.approved !== (stage !== "six")) return enter("reset");
+    decision = {...detail, average: detail.sum / detail.days.length};
+    decisionIds.push(detail.id);
+    enter(results[stage]);
   }
 
-  function onReset() {
-    if (!active) return;
-    weekly = refused = null;
-    completed = false;
-    guideAction();
+  function allowedControl(node) {
+    return [target, close, launcher].some(control => control?.contains(node));
   }
 
-  function onEscape(event) {
-    if (active && event.key === "Escape" && event.target.tagName !== "SELECT") closeGuide();
+  function blockOutside(event) {
+    if (!stage || allowedControl(event.target)) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
   }
 
-  function findGuide() {
-    if (!active) return begin();
-    if (!completed) return guideAction();
-    hint.focus();
-    hint.scrollIntoView({block:"center", behavior:"instant"});
+  function onKey(event) {
+    if (!stage) return;
+    if (event.repeat && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); return; }
+    if (event.key === "Escape") { event.preventDefault(); closeGuide(); return; }
+    if (event.key === "Tab") return cycleFocus(event);
+    if (event.key === "Enter" || event.key === " ") blockOutside(event);
   }
 
-  launcher.addEventListener("click", findGuide);
-  exit.addEventListener("click", closeGuide);
-  document.addEventListener("keydown", onEscape);
+  function cycleFocus(event) {
+    const options = [...new Set([target, close, launcher])];
+    const current = options.indexOf(document.activeElement);
+    const direction = event.shiftKey ? -1 : 1;
+    event.preventDefault();
+    options[(current + direction + options.length) % options.length].focus({preventScroll:true});
+  }
+
+  function advancePatient(expected, next) {
+    if (stage === expected) enter(next);
+  }
+
+  launcher.addEventListener("click", () => stage ? returnToStep() : begin());
+  close.addEventListener("click", closeGuide);
+  ok.addEventListener("click", confirm);
+  document.addEventListener("click", blockOutside, true);
+  document.addEventListener("pointerdown", blockOutside, true);
+  document.addEventListener("keydown", onKey, true);
+  document.addEventListener("twin:reset", () => { if (stage) begin(); });
+  document.addEventListener("twin:patient-day", () => advancePatient("day", "limit"));
+  document.addEventListener("twin:patient-limit", () => advancePatient("limit", "policy"));
+  document.addEventListener("twin:handover", handOver);
   document.addEventListener("twin:request", onRequest);
-  document.addEventListener("twin:reset", onReset);
-  document.addEventListener("twin:policy", guideAction);
-  byId("role").addEventListener("change", guideAction);
   window.addEventListener("scroll", positionArrow, {passive:true});
   window.addEventListener("resize", positionArrow);
   if (!hasSeen()) begin();

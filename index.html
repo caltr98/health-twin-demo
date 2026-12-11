@@ -22,13 +22,18 @@
 <main id="main" class="frame">
 <div class="workbench">
 <section class="record panel" aria-labelledby="window-title">
-<div class="panel-top"><div><p class="kicker">Patient’s private wallet</p><h2 id="window-title">Request an average</h2></div><span class="unit">Synthetic data · bpm</span></div>
+<div class="panel-top"><div><p class="kicker">Patient’s private wallet</p><h2 id="window-title">My weekly readings</h2></div><span class="unit">Synthetic data · bpm</span></div>
 <div class="plot" id="plot"></div>
 <fieldset class="days-field"><legend>Days to include in the average</legend><div id="days" class="day-row"></div></fieldset>
 <div class="request-row"><span id="selection" class="muted" aria-live="polite"></span><button type="button" class="primary" id="submit-days">Request average <span aria-hidden="true">→</span></button></div>
 <p id="outcome" class="outcome" role="status"></p>
 <a href="#protocol-title" id="flow-link" hidden>View request flow</a>
 <div class="policy"><div><p class="kicker">Patient’s policy</p><h3>Protect a daily reading</h3></div><div class="settings"><label>Protected day<select id="protected-day"></select></label><label>Guessing limit<select id="limit"><option value="0.5">50%</option><option value="0.6">60%</option></select></label></div><p id="prior" class="model-readout" aria-live="polite"></p></div>
+<div id="guide-patient-actions" hidden>
+  <button type="button" class="primary" id="guide-protect-sunday" hidden>Protect Sunday</button>
+  <button type="button" class="primary" id="guide-limit-50" hidden>Apply my 50% limit</button>
+  <button type="button" class="primary" id="guide-handover" hidden>Switch to the clinician</button>
+</div>
 <details class="model"><summary>Show privacy formulas</summary><div id="formula-output"></div></details>
 </section>
 <section class="conversation panel" aria-labelledby="assistant-title">

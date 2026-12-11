@@ -199,6 +199,29 @@ function selectedPolicyUnchanged() {
   return latest.day===protectedDay() && latest.limit===threshold();
 }
 
+function showAssistant(name) {
+  byId("role").value = name;
+  quickActions();
+}
+
+function chooseSunday() {
+  submitText("Protect Sunday");
+  reportAction("patient-day");
+}
+
+function chooseGuessingLimit() {
+  byId("limit").value = "0.5";
+  setPolicy();
+  reportAction("patient-limit");
+}
+
+function handOverToClinician() {
+  showAssistant("clinician");
+  reportAction("handover");
+}
+
+window.TwinWalkthrough = {patientView: () => showAssistant("patient")};
+
 function alternativeButton() {
   const alternative = [...latest.result.alternative];
   const button = action("Request "+names(alternative),()=>{say("You","Accept the shorter window: "+names(alternative)+"."); runRequest(alternative);});
@@ -214,12 +237,14 @@ function resetSimulation() {
   byId("flow-link").hidden=true;
   document.querySelector(".model").open = false;
   TwinProtocol.reset();
-  say("Clinician’s agent","Ask for the full week, then for Monday through Saturday.");
   refresh(); quickActions();
   reportAction("reset");
 }
 
 mountControls();
+byId("guide-protect-sunday").addEventListener("click", chooseSunday);
+byId("guide-limit-50").addEventListener("click", chooseGuessingLimit);
+byId("guide-handover").addEventListener("click", handOverToClinician);
 byId("protected-day").addEventListener("change",setPolicy);
 byId("limit").addEventListener("change",setPolicy);
 byId("role").addEventListener("change",quickActions);
