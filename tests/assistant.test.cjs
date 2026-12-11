@@ -8,6 +8,7 @@ const engine = require("../engine.js");
 test("arbitrary days and a range route to the same numerical engine", () => {
   assert.deepEqual(assistant.parse("Request an average for Mon, Wed and Fri", "clinician").days, [0,2,4]);
   assert.deepEqual(assistant.parse("Avg Mon to Thu","clinician").days, [0,1,2,3]);
+  assert.deepEqual(assistant.parse("Request Mon, Tue, Wed, Thu", "clinician").days, [0,1,2,3]);
   assert.equal(assistant.parse("Protect Wednesday","patient").day, 2);
 });
 
@@ -15,6 +16,7 @@ test("unknown days and commands for the wrong role are rejected", () => {
   assert.equal(assistant.parse("Average Mon and Smarch", "clinician").type, "error");
   assert.equal(assistant.parse("Protect Tuesday", "clinician").type, "error");
   assert.equal(assistant.parse("Average Wednesday", "patient").type, "error");
+  assert.equal(assistant.parse("Request Mon, Tue", "patient").type, "error");
 });
 
 test("an approved exact fraction is shown privately and a refused mean is withheld", () => {

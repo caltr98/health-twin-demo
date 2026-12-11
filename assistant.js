@@ -85,7 +85,8 @@
     [HELP_RE, readHelp],
     [WHY_RE, readWhy],
     [PROTECT_RE, readProtect],
-    [AVERAGE_RE, readAverage]
+    [AVERAGE_RE, readAverage],
+    [/^request (.+)$/, readAverage]
   ];
 
   /* ---------- parse ---------- */
