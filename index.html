@@ -14,7 +14,7 @@
   <div class="identity"><a class="lab-mark" href="https://sites.google.com/unipi.it/pisadltlaboratory" aria-label="Pisa DLT Lab website"><img src="design/pisa-dlt-lab.png" alt="" width="44" height="44"></a>
   <div><h1>Health Twin</h1><p>Calogero Turco · Pisa DLT Lab</p></div></div>
   <nav class="header-actions" aria-label="Demo controls">
-    <button id="tutorial-open" type="button" class="secondary" aria-expanded="false">Tutorial</button>
+    <button id="tutorial-open" type="button" class="secondary" aria-expanded="false">Show hint</button>
     <button id="theme-toggle" type="button" class="secondary" aria-pressed="false">Dark mode</button>
     <button id="reset" type="button" class="secondary">Reset simulation</button>
   </nav>
@@ -22,23 +22,26 @@
 <main id="main" class="frame">
 <div class="workbench">
 <section class="record panel" aria-labelledby="window-title">
-<div class="panel-top"><div><p class="kicker">Patient’s private wallet</p><h2 id="window-title">My weekly readings</h2></div><span class="unit">Synthetic data · bpm</span></div>
+<div class="panel-top"><div><p class="kicker" id="view-label">Patient’s private wallet</p><h2 id="window-title" tabindex="-1">My weekly readings</h2></div><span class="unit">Synthetic data · bpm</span></div>
+<p id="scenario">Your clinician would like a weekly heart-rate average. Which daily reading would you like to protect?</p>
 <div class="plot" id="plot"></div>
+<div id="request-controls" hidden>
 <fieldset class="days-field"><legend>Days to include in the average</legend><div id="days" class="day-row"></div></fieldset>
 <div class="request-row"><span id="selection" class="muted" aria-live="polite"></span><button type="button" class="primary" id="submit-days">Request average <span aria-hidden="true">→</span></button></div>
-<p id="outcome" class="outcome" role="status"></p>
-<a href="#protocol-title" id="flow-link" hidden>View request flow</a>
+</div>
 <div class="policy" id="patient-policy" hidden><div><p class="kicker">Patient’s policy</p><h3>Protect a daily reading</h3></div><div class="settings"><label>Protected day<select id="protected-day"></select></label><label>Guessing limit<select id="limit"><option value="0.5">50%</option><option value="0.6">60%</option></select></label></div><p id="prior" class="model-readout" aria-live="polite"></p></div>
-<div id="guide-patient-actions" hidden>
-  <button type="button" class="primary" id="guide-protect-sunday" hidden>Protect Sunday</button>
-  <button type="button" class="primary" id="guide-limit-50" hidden>Apply my 50% limit</button>
-  <button type="button" class="primary" id="guide-handover" hidden>Switch to the clinician</button>
+<div id="decision" hidden>
+  <p id="outcome" class="outcome" role="status" tabindex="-1"></p>
+  <details id="decision-why"><summary>Why?</summary><p id="decision-reason"></p></details>
+  <div id="offer"></div>
+  <a href="#protocol-title" id="flow-link">View request flow</a>
 </div>
 <details class="model"><summary>Show privacy formulas</summary><div id="formula-output"></div></details>
+<button type="button" id="role-switch" class="secondary">Switch to the clinician</button>
 </section>
 <section class="conversation panel" aria-labelledby="assistant-title">
 <div class="panel-top"><div><p class="kicker">Scripted locally</p><h2 id="assistant-title">Assistant desk</h2></div></div>
-<label class="role-label" for="role">Speak with</label><select id="role"><option value="clinician">Clinician’s agent</option><option value="patient">Patient’s assistant</option></select>
+<label class="role-label" for="role">Speak with</label><select id="role"><option value="patient">Patient’s assistant</option><option value="clinician">Clinician’s agent</option></select>
 <div id="messages" class="messages" role="log" aria-live="polite" aria-label="Private assistant conversation"></div>
 <div id="suggestions" class="suggestions"></div>
 <form id="chat-form"><label for="command" class="sr">Message the selected assistant</label><input id="command" autocomplete="off" maxlength="160" placeholder="Average Mon through Fri"><button class="send" type="submit" aria-label="Send message">Send</button></form>

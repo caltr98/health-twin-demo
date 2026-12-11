@@ -78,7 +78,7 @@ function renderPlot() {
 
 function updateDayButton(button,index) {
   button.setAttribute("aria-pressed",String(selected.includes(index)));
-  button.setAttribute("aria-label",fullNames[index]+", "+readings[index]+" beats per minute");
+  button.setAttribute("aria-label",fullNames[index]);
 }
 
 function updateSelection() {
@@ -124,14 +124,18 @@ function setPolicy() {
 }
 
 function runRequest(indices) {
+  const acceptingOffer = document.activeElement?.id === "quick-counteroffer";
+  const priorReleases = session.ledger.filter(event => event.approved).map(event => event.days);
   selected = [...indices];
   const exact = session.preview(indices).deviation === 0;
   const result = session.request(indices);
   latest = {result, day:protectedDay(), limit:threshold(), exact, id:session.ledger.length};
+  latest.reason = TwinAssistant.explainDecision(result,latest.day,latest.limit,exact,priorReleases);
   showOutcome();
   TwinProtocol.request(result);
   say("Clinician’s agent",TwinAssistant.reply(result,latest.day,latest.limit));
   refresh(); quickActions();
+  if (acceptingOffer) byId("outcome").focus({preventScroll:true});
   reportAction("request", {approved:result.approved, id:latest.id, day:fullNames[latest.day], days:[...result.days],
     risk:result.risk, limit:latest.limit, sum:result.sum, alternative:result.alternative});
 }
@@ -156,14 +160,14 @@ function showOutcome() {
   byId("outcome").classList.toggle("refused", !result.approved);
   const summary = result.approved ? "Approved · "+result.sum+"/"+result.days.length+" bpm" : "Refused · "+percent(result.risk)+" guessing risk for "+fullNames[day];
   byId("outcome").textContent = decisionLabel()+" · "+summary;
-  byId("flow-link").hidden=false;
+  byId("decision").hidden=false;
+  byId("decision-why").open=false;
+  byId("decision-reason").textContent=latest.reason;
 }
 
 function explain() {
   if (!latest) return say("Patient’s assistant","Request an average first.");
-  const {result, day, limit, exact} = latest;
-  const risk = exact ? "Sharing this average would reveal "+fullNames[day]+"’s reading exactly." : "Chance of guessing "+fullNames[day]+" within ±2 bpm: "+percent(result.risk)+".";
-  say("Patient’s assistant","Last decision ("+decisionLabel()+"). "+risk+" Your limit then was "+percent(limit)+".");
+  say("Patient’s assistant","Last decision ("+decisionLabel()+"). "+latest.reason);
   reportAction("explain");
 }
 
@@ -188,11 +192,13 @@ function promptButton(prompt) {
 }
 
 function quickActions() {
-  byId("patient-policy").hidden = role() !== "patient";
-  const prompts = role()==="patient" ? ["Protect Wednesday","Why?"] : ["Average the full week","Average Mon to Sat","Why?"];
-  const buttons = prompts.map(promptButton);
-  if (role()==="clinician" && latest?.result.alternative && selectedPolicyUnchanged()) buttons.push(alternativeButton());
-  byId("suggestions").replaceChildren(...buttons);
+  const patient = role() === "patient";
+  const prompts = patient ? ["Protect Wednesday"] : ["Average the full week","Average Mon to Sat"];
+  const suggestions = byId("suggestions");
+  if (suggestions.dataset.role !== role()) suggestions.replaceChildren(...prompts.map(promptButton));
+  suggestions.dataset.role = role();
+  const canOffer = !patient && latest?.result.alternative && selectedPolicyUnchanged();
+  byId("offer").replaceChildren(...(canOffer ? [alternativeButton()] : []));
   byId("command").placeholder = role()==="patient" ? "Protect Wednesday" : "Average Mon through Fri";
 }
 
@@ -202,53 +208,51 @@ function selectedPolicyUnchanged() {
 
 function showAssistant(name) {
   byId("role").value = name;
+  renderRole();
   quickActions();
+  reportAction("role", {role:name});
 }
 
-function chooseSunday() {
-  submitText("Protect Sunday");
-  reportAction("patient-day");
+function renderRole() {
+  const patient = role() === "patient";
+  byId("patient-policy").hidden = !patient;
+  byId("plot").hidden = !patient;
+  byId("request-controls").hidden = patient;
+  byId("view-label").textContent = patient ? "Patient’s private wallet" : "Clinician’s view";
+  byId("window-title").textContent = patient ? "My weekly readings" : "Request an average";
+  byId("role-switch").textContent = patient ? "Switch to the clinician" : "Return to my wallet";
+  byId("scenario").textContent = patient ? "Your clinician would like a weekly heart-rate average. Which daily reading would you like to protect?" : "You’re following a patient’s heart rate. Which days would help you see the trend?";
 }
 
-function chooseGuessingLimit() {
-  byId("limit").value = "0.5";
-  setPolicy();
-  reportAction("patient-limit");
+function switchView() {
+  showAssistant(role() === "patient" ? "clinician" : "patient");
+  byId("window-title").focus();
 }
-
-function handOverToClinician() {
-  showAssistant("clinician");
-  reportAction("handover");
-}
-
-window.TwinWalkthrough = {patientView: () => showAssistant("patient")};
 
 function alternativeButton() {
   const alternative = [...latest.result.alternative];
-  const button = action("Request "+names(alternative),()=>{say("You","Accept the shorter window: "+names(alternative)+"."); runRequest(alternative);});
+  const button = action("Request "+daysLabel(alternative),()=>{say("You","Accept the shorter window: "+daysLabel(alternative)+"."); runRequest(alternative);});
   button.id = "quick-counteroffer";
   return button;
 }
 
 function resetSimulation() {
   session=TwinEngine.create(); selected=[...allDays]; latest=null;
-  byId("role").value="clinician"; byId("limit").value="0.5"; byId("protected-day").value="6";
+  byId("role").value="patient"; byId("limit").value="0.5"; byId("protected-day").value="6";
   byId("messages").replaceChildren(); byId("command").value="";
   byId("outcome").textContent=""; byId("outcome").classList.remove("refused");
-  byId("flow-link").hidden=true;
+  byId("decision").hidden=true; byId("decision-why").open=false;
   document.querySelector(".model").open = false;
   TwinProtocol.reset();
-  refresh(); quickActions();
+  renderRole(); refresh(); quickActions();
   reportAction("reset");
 }
 
 mountControls();
-byId("guide-protect-sunday").addEventListener("click", chooseSunday);
-byId("guide-limit-50").addEventListener("click", chooseGuessingLimit);
-byId("guide-handover").addEventListener("click", handOverToClinician);
+byId("role-switch").addEventListener("click", switchView);
 byId("protected-day").addEventListener("change",setPolicy);
 byId("limit").addEventListener("change",setPolicy);
-byId("role").addEventListener("change",quickActions);
+byId("role").addEventListener("change",()=>showAssistant(role()));
 byId("submit-days").addEventListener("click",requestSelected);
 byId("flow-link").addEventListener("click",viewRequestFlow);
 byId("reset").addEventListener("click",resetSimulation);

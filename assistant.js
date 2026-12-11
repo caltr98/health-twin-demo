@@ -322,6 +322,50 @@
     return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
   }
 
+  function containsDays(larger, smaller) {
+    return smaller.every(day => larger.includes(day));
+  }
+
+  function differenceExplanation(larger, smaller, protectedDay, earlierIsLarger) {
+    const remaining = larger.filter(day => !smaller.includes(day));
+    if (!remaining.includes(protectedDay)) return '';
+    const earlier = earlierIsLarger ? 'earlier' : 'requested';
+    const other = earlierIsLarger ? 'requested' : 'earlier';
+    return `Subtracting the ${other} total (${daysLabel(smaller)}) from the ${earlier} total (${daysLabel(larger)}) leaves ${remaining.length === 1 ? DAY_NAMES[protectedDay] + ' alone' : 'one total for ' + joinList(remaining.map(day => DAY_NAMES[day]))}.`;
+  }
+
+  function compareWindows(previous, proposed, day) {
+    if (containsDays(previous, proposed)) return differenceExplanation(previous, proposed, day, true);
+    if (containsDays(proposed, previous)) return differenceExplanation(proposed, previous, day, false);
+    return '';
+  }
+
+  function singleWindowReason(proposed, day) {
+    if (!proposed.includes(day)) return `The requested days exclude ${DAY_NAMES[day]}. Under the model, daily readings are independent.`;
+    return `This average combines ${DAY_NAMES[day]} with ${daysLabel(proposed.filter(value => value !== day))}.`;
+  }
+
+  function reasonForWindow(proposed, day, history, exact) {
+    if (proposed.length === 1 && proposed[0] === day) return `A one-day average gives ${DAY_NAMES[day]}’s reading directly.`;
+    if (history.some(row => row.join() === proposed.join())) return 'This window repeats an approved average and adds no information.';
+    const difference = history.map(row => compareWindows(row, proposed, day)).find(Boolean);
+    if (difference) return difference;
+    return history.length ? `Across the earlier answers and this window (${daysLabel(proposed)}), ${DAY_NAMES[day]}’s reading ${exact ? 'can be calculated exactly' : 'remains uncertain'}.` : singleWindowReason(proposed, day);
+  }
+
+  function explanationInputs(result, day, limit) {
+    return Array.isArray(result?.days) && result.days.length && result.days.every(isDay) &&
+      isDay(day) && Number.isFinite(result.risk) && Number.isFinite(limit);
+  }
+
+  function explainDecision(result, protectedDay, threshold, exact, previousReleases) {
+    if (!explanationInputs(result, protectedDay, threshold)) return 'Request an average to see the decision.';
+    const history = Array.isArray(previousReleases) ? previousReleases.filter(row => Array.isArray(row) && row.length && row.every(isDay)).map(validDays) : [];
+    const reason = reasonForWindow(validDays(result.days), protectedDay, history, exact);
+    const comparison = result.risk < threshold ? 'below' : 'at or above';
+    return `${reason} Chance of guessing ${DAY_NAMES[protectedDay]}’s reading within ±2 bpm: ${percent(result.risk)}, ${comparison} the ${percent(threshold)} limit.`;
+  }
+
   /* ---------- help ---------- */
 
   function help(role) {
@@ -331,7 +375,7 @@
 
   /* ---------- export ---------- */
 
-  const TwinAssistant = Object.freeze({ parse, reply, help, daysLabel, percent });
+  const TwinAssistant = Object.freeze({ parse, reply, help, daysLabel, percent, explainDecision });
   root.TwinAssistant = TwinAssistant;
   if (typeof module === 'object' && module && module.exports) module.exports = TwinAssistant;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

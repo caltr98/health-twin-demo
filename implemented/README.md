@@ -4,7 +4,7 @@ The visitor acts as a patient and as a clinician’s requester across one synthe
 
 | Part | Behavior in the demo |
 | --- | --- |
-| Patient wallet view | Seven invented readings in bpm: 62, 64, 61, 70, 63, 65, 66. Choose any nonempty subset for a request and any day to protect. |
+| Patient wallet view | Inspect seven invented readings in bpm: 62, 64, 61, 70, 63, 65, 66. Choose the day and guessing limit in the patient-only policy editor. Switch to the clinician to request an average over any nonempty subset. |
 | Patient assistant | Local rules interpret day selections and explain the most recent decision. Changing the protected day or the strict 50% / 60% limit retains all previous answers. |
 | Clinician agent | Local rules request an exact mean for the selected days. The agent reports an approval, refusal or possible shorter window. A proposed alternative goes through authorization when requested. |
 | Disclosure check | Compare the probability of one optimal guess within ±2 bpm with the patient's threshold. All earlier approved answers are available to a single pooled observer. |

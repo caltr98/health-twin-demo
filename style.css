@@ -65,6 +65,13 @@ h3{font-size:22px}
 .outcome:not(:empty){border-left:3px solid var(--green);padding:4px 9px;margin-top:10px;font-size:.88rem}
 .outcome.refused{border-color:var(--red)}
 #flow-link{font-size:.82rem;color:var(--accent)}
+#scenario{max-width:60ch;margin:12px 0;color:var(--soft)}
+#role-switch{margin-top:16px}
+#decision{margin-block:14px}
+#decision-why{margin-block:8px;font-size:.9rem}
+#decision-why summary{width:fit-content;color:var(--accent);font-weight:600;cursor:pointer}
+#decision-reason{max-width:62ch;margin:.4rem 0}
+#offer button{background:var(--pale);color:var(--accent);border:1px solid var(--accent);border-radius:4px;padding:7px 12px;margin:2px 0 8px;cursor:pointer}
 main.frame{padding-top:20px;padding-bottom:24px}
 .workbench{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px}
 .panel{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:clamp(15px,2.1vw,28px)}

@@ -1,5 +1,7 @@
 # Approved demo settings
 
+The owner replaced the fixed walkthrough with an open scenario. The patient chooses any protected day and limit, then hands over to the clinician. Decisions provide an inline explanation and any available counteroffer. Hints and their arrows appear when requested. Only the patient sees the policy editor.
+
 The owner approved a patient-first, visitor-paced walkthrough. It opens on the patient's week, requires explicit actions to protect Sunday and set the 50% guessing limit, and waits for the visitor to switch to the clinician. Reading checkpoints keep the relevant evidence and OK control lit while the rest of the interface is dim. Each request runs only when submitted; the tutorial ends at the ledger.
 
 The owner extended the guided example to include the four-day counteroffer, requested arrows to the tutorial and its actions, and requested automatic startup on the first visit. The guide uses the existing 50% policy for this example and checks the clicked counteroffer through the same engine as the first two requests.

@@ -4,21 +4,34 @@
 
 A clinician wants a heart-rate average. The next average may reveal an individual reading when combined with the first. Select any days in a synthetic week and see what the patient’s policy allows. The two local assistants are scripted. The access ledger is simulated. The app runs entirely in a browser.
 
-## Reproduce the demo
+## Run locally
 
-1. Download the [source ZIP](https://github.com/caltr98/health-twin-demo/archive/refs/heads/main.zip) and extract it, or run `git clone https://github.com/caltr98/health-twin-demo.git`.
-2. Open **index.html** in a current desktop browser. The first-visit tutorial opens in your private wallet. Inspect your readings, choose **Protect Sunday**, and apply your **50%** guessing limit. Read your saved policy and select **OK**. Choose **Switch to the clinician** when you are ready. Each request leaves its result on screen until you select **OK**. The walkthrough ends at the ledger. **Back to tutorial** finds your current step and **Tutorial** reopens the guide. If your environment requires HTTP, run `python -m http.server 8000` from the extracted directory and open `http://localhost:8000`.
-3. Leave Sunday protected and the guessing limit at 50%. Click **Request average** with all seven days selected. The request is approved. The private average is 451/7 ≈ 64.43 bpm and the modeled chance of guessing Sunday within ±2 bpm rises from 38.29% to 41.09%.
-4. Click **Average Mon to Sat**. The second answer would expose Sunday exactly, so the agent refuses. The log shows two decisions, while only the first answer counts toward disclosure. Request the suggested four-day window to obtain a permissible alternative.
-5. Click **Reset simulation** to start over. Select nonconsecutive days with the seven buttons, or ask the clinician’s agent `Average Mon, Wed and Fri`. Switch to the patient’s assistant and enter `Protect Wednesday` or `Why?`. Changing policy retains all earlier releases; reset clears the session.
+Download the [source ZIP](https://github.com/caltr98/health-twin-demo/archive/refs/heads/main.zip), extract the folder, and open **index.html** in a browser. The demo runs offline without a build, package installation, or API key. To get the same files using Git:
+
+```sh
+git clone https://github.com/caltr98/health-twin-demo.git
+cd health-twin-demo
+```
+
+If you prefer a local web server, run the following command inside that folder with Python 3, then open [the local demo](http://127.0.0.1:8000/). On systems where Python 3 is named `python3`, use that command in place of `python`. Stop the server with Ctrl+C.
+
+```sh
+python -m http.server 8000 --bind 127.0.0.1
+```
+
+## Try a privacy decision
+
+Start in the patient’s wallet and choose any protected day and guessing limit. Select **Switch to the clinician** to request an average over any combination of days. Each decision stays on screen with **Why?** and, when available, a button to request a shorter window. **Show hint** offers help if you want it.
+
+For a reproducible example, leave Sunday protected at 50%. Request the full week (451/7 bpm), then Monday through Saturday. The second answer would expose Sunday exactly, so the twin refuses. Accept the Monday–Thursday counteroffer to see why it passes (257/4 bpm; modeled guessing chance 45.97%). These three actions produce three simulated ledger entries.
 
 At a 60% limit, a five-day substitute is permissible after the full week (52.05% guessing chance). At 50%, that window is refused; the four-day substitute yields 45.97%. Counteroffers use subsets of the original request, preferring the greatest number of days that pass. The user chooses whether to request the substitute.
 
 ## What runs
 
-The page follows your device’s light or dark appearance until you choose **Dark mode** in the header. The browser remembers that choice and whether the tutorial has started before. The light theme draws on the [NHS digital guidance on colour](https://service-manual.nhs.uk/design-system/styles/colour). Both themes label decisions in words.
+The page follows your device’s light or dark appearance until you choose **Dark mode** in the header. The browser remembers your color preference. The light theme draws on the [NHS digital guidance on colour](https://service-manual.nhs.uk/design-system/styles/colour). Both themes label decisions in words.
 
-Select **Show privacy formulas** for the selected window and the protected day. Each request highlights its path on the embedded diagram. Use **Pause**, **Next**, or **Replay** to inspect the steps. With reduced motion enabled, use **Next** to advance.
+Select **Show privacy formulas** to see how the model evaluates the selected days. The scenario uses optional help beside live controls, following [Apple’s onboarding guidance](https://developer.apple.com/design/human-interface-guidelines/onboarding) and [Nielsen Norman Group’s guidance on contextual help](https://www.nngroup.com/articles/onboarding-tutorials/). Each request highlights its path on the embedded diagram. Use **Pause**, **Next**, or **Replay** to inspect the steps. With reduced motion enabled, use **Next** to advance.
 
 - [Implemented tools and model](implemented/README.md)
 - [Planned implementation and research milestones](planned/README.md)

@@ -1,75 +1,30 @@
-.guide-hint {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
-  gap: 5px 12px;
-  margin: 12px 0;
-  padding: 10px 12px;
+.top { position: sticky; inset-block-start: 0; z-index: 6; }
+#tutorial-open { border-color: var(--accent); color: var(--accent); }
+.context-hint {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: .5rem .85rem;
+  margin: .65rem 0;
+  padding: .65rem .8rem;
   border-inline-start: 3px solid var(--accent);
   background: var(--pale);
   color: var(--ink);
-  text-align: left;
-  scroll-margin-block: 16px;
+  font-size: .88rem;
 }
-.guide-hint > div:first-child { grid-column: 1 / -1; }
-.guide-hint strong { display: block; font-size: .95rem; }
-.guide-hint p { grid-column: 1 / -1; margin: 0; font-size: .88rem; line-height: 1.4; }
-.guide-controls { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.guide-controls [hidden], #guide-patient-actions[hidden], #guide-patient-actions [hidden] { display: none; }
-.guide-controls [data-guide="ok"] { min-width: 5em; margin-left: auto; }
-#guide-patient-actions { margin-block: 12px; }
-.guide-evidence { position: relative; z-index: 4; background: var(--surface); border-radius: 4px; }
-.guide-hint:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.guide-shade {
+.context-hint[hidden] { display: none; }
+.context-hint p { flex: 1 1 18rem; margin: 0; }
+.context-hint button { min-height: 32px; }
+.hint-arrow {
   position: fixed;
-  inset: 0;
-  z-index: 3;
-  background: rgb(9 21 32 / 72%);
+  z-index: 4;
+  width: 18px;
+  height: 14px;
   pointer-events: none;
+  background: var(--accent);
+  clip-path: polygon(0 35%, 54% 35%, 54% 0, 100% 50%, 54% 100%, 54% 65%, 0 65%);
 }
-.guide-target, .guide-hint { position: relative; z-index: 4; }
-.guide-target, .guide-target:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 5px;
-  box-shadow: 0 0 0 5px var(--surface);
-}
-.top { position: sticky; inset-block-start: 0; z-index: 6; }
-body:has(.guide-shade) .top::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: rgb(9 21 32 / 72%);
-  pointer-events: none;
-}
-body:has(.guide-shade) #tutorial-open { position: relative; z-index: 1; }
-#tutorial-open { border-color: var(--accent); color: var(--accent); font-weight: 650; }
-#tutorial-open::before {
-  content: "";
-  display: inline-block;
-  width: 1.15em;
-  height: .85em;
-  margin-right: .4em;
-  vertical-align: -.06em;
-  background: currentColor;
-  clip-path: polygon(0 33%, 58% 33%, 58% 0, 100% 50%, 58% 100%, 58% 67%, 0 67%);
-}
-.guide-arrow {
-  position: fixed;
-  z-index: 7;
-  width: 28px;
-  height: 22px;
-  pointer-events: none;
-  filter: drop-shadow(0 1px 2px var(--ink));
-}
-.guide-arrow::before {
-  content: "";
-  display: block;
-  width: 100%;
-  height: 100%;
-  background: var(--focus);
-  clip-path: polygon(0 32%, 54% 32%, 54% 0, 100% 50%, 54% 100%, 54% 68%, 0 68%);
-}
-.guide-arrow.from-above { transform: rotate(90deg); }
+.hint-arrow.from-above { transform: rotate(90deg); }
 @media (forced-colors: active) {
-  .guide-arrow::before, #tutorial-open::before { background: Highlight; forced-color-adjust: none; }
+  .hint-arrow { background: Highlight; forced-color-adjust: none; }
 }
