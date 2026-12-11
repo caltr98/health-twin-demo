@@ -132,7 +132,8 @@ function runRequest(indices) {
   TwinProtocol.request(result);
   say("Clinician’s agent",TwinAssistant.reply(result,latest.day,latest.limit));
   refresh(); quickActions();
-  reportAction("request", {approved:result.approved, id:latest.id, day:fullNames[latest.day], days:[...result.days]});
+  reportAction("request", {approved:result.approved, id:latest.id, day:fullNames[latest.day], days:[...result.days],
+    risk:result.risk, limit:latest.limit, sum:result.sum});
 }
 
 function requestSelected() {
@@ -179,9 +180,16 @@ function submitText(text) {
   applyCommand(TwinAssistant.parse(text,role()));
 }
 
+function promptButton(prompt) {
+  const button = action(prompt,()=>submitText(prompt));
+  if (prompt === "Average the full week") button.id = "quick-week";
+  if (prompt === "Average Mon to Sat") button.id = "quick-six";
+  return button;
+}
+
 function quickActions() {
   const prompts = role()==="patient" ? ["Protect Wednesday","Why?"] : ["Average the full week","Average Mon to Sat","Why?"];
-  const buttons = prompts.map(s => action(s,()=>submitText(s)));
+  const buttons = prompts.map(promptButton);
   if (role()==="clinician" && latest?.result.alternative && selectedPolicyUnchanged()) buttons.push(alternativeButton());
   byId("suggestions").replaceChildren(...buttons);
   byId("command").placeholder = role()==="patient" ? "Protect Wednesday" : "Average Mon through Fri";

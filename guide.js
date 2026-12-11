@@ -4,14 +4,6 @@
   const launcher = document.getElementById("tutorial-open");
   if (!launcher) return;
   const key = "health-twin.tutorial.seen";
-  const steps = [
-    [".days-field", "Choose the requested days", "Select the days to average. To keep the current selection, open Show privacy formulas or request the average."],
-    [".policy", "Protect a daily reading", "Choose a protected day or a guessing limit. You can also open Show privacy formulas to check the current settings."],
-    [".request-row", "Request the average", "Select Request average to check the selected days against your privacy limit."],
-    ["#suggestions", "Ask about the decision", "Select Why? or type it below to have the patient’s assistant explain the decision."],
-    [".protocol-controls", "Follow your request", "Use a playback control here, or View request flow below your result, to trace the decision."],
-    ["#log", "Read the ledger entry", "Check the recorded days and decision in the entry below."]
-  ];
   const dialog = document.createElement("dialog");
   dialog.className = "guide-dialog guide-invite";
   dialog.setAttribute("aria-labelledby", "guide-title");
@@ -19,8 +11,8 @@
   dialog.innerHTML = `
     <section class="guide-card">
       <span class="guide-heading guide-speaker">Patient’s assistant</span>
-      <h2 id="guide-title">Try a guided request?</h2>
-      <p id="guide-description">Use the demo controls to request an average and check its privacy decision.</p>
+      <h2 id="guide-title">Try two overlapping requests?</h2>
+      <p id="guide-description">Request the full week, then Monday through Saturday, to see what the second average would reveal.</p>
       <div class="guide-choices">
         <button type="button" data-guide="start">Start tutorial</button>
         <button type="button" data-guide="skip">Skip</button>
@@ -34,17 +26,19 @@
   hint.innerHTML = `
     <div><small class="guide-count"></small><strong id="guide-step-title"></strong></div>
     <p></p><button class="secondary" type="button" data-guide="close">Close tutorial</button>`;
-  const shortcut = document.createElement("a");
-  shortcut.className = "guide-shortcut";
-  shortcut.href = "#guide-current";
+  const shade = document.createElement("div");
+  shade.className = "guide-shade";
+  shade.setAttribute("aria-hidden", "true");
   const announcement = document.createElement("p");
   announcement.className = "sr";
   announcement.setAttribute("role", "status");
   document.body.append(dialog, announcement);
   const choices = dialog.querySelector(".guide-choices");
   const exit = hint.querySelector("button");
-  let index = -1;
-  let latest = null;
+  let active = false;
+  let weekly = null;
+  let refused = null;
+  let target = null;
 
   function hasSeen() {
     try { return localStorage.getItem(key) === "1"; }
@@ -63,86 +57,94 @@
 
   function begin() {
     stopInvite();
-    latest = null;
+    active = true;
+    weekly = refused = null;
     launcher.setAttribute("aria-expanded", "true");
-    show(0);
-    hint.focus();
+    guideAction();
+  }
+
+  function unmark() {
+    if (!target) return;
+    target.classList.remove("guide-target");
+    target.removeAttribute("aria-describedby");
+    target = null;
   }
 
   function closeGuide() {
-    index = -1;
+    active = false;
+    unmark();
+    shade.remove();
     hint.remove();
-    shortcut.remove();
     announcement.textContent = "";
     launcher.setAttribute("aria-expanded", "false");
     launcher.focus({preventScroll: true});
   }
 
-  function requestId() {
-    return "Q" + String(latest.id).padStart(2, "0");
+  function writeHint(label, title, text) {
+    hint.querySelector(".guide-count").textContent = label;
+    hint.querySelector("strong").textContent = title;
+    hint.querySelector("p").textContent = text;
+    exit.textContent = refused ? "Finish tutorial" : "Close tutorial";
+    announcement.textContent = title + ". " + text;
   }
 
-  function instruction() {
-    if (!latest || index < 3) return steps[index][2];
-    const decision = latest.approved ? "approved" : "refused";
-    if (index === 5) return `${requestId()} was ${decision}. Check its days and decision in the entry below.`;
-    if (index === 3) return `${requestId()} was ${decision}. Select Why? or type it below to ask the patient’s assistant about ${latest.day}.`;
-    return steps[index][2];
+  function mark(button, anchor) {
+    unmark();
+    anchor.before(hint);
+    document.body.append(shade);
+    target = button;
+    target.classList.add("guide-target");
+    target.setAttribute("aria-describedby", "guide-current");
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:"center", behavior:"instant"});
   }
 
-  function show(number) {
-    index = number;
-    document.querySelector(steps[index][0]).before(hint);
-    renderHint();
-    placeShortcut();
-    announcement.textContent = `Tutorial, step ${index + 1}. ${steps[index][1]}.`;
+  function setup(id, anchor, title, text) {
+    writeHint("Tutorial · Set up", title, text);
+    mark(byId(id), anchor);
   }
 
-  function renderHint() {
-    hint.querySelector(".guide-count").textContent = `Tutorial · ${index + 1} / ${steps.length}`;
-    hint.querySelector("strong").textContent = steps[index][1];
-    hint.querySelector("p").textContent = instruction();
-    exit.textContent = index === 5 ? "Finish tutorial" : "Close tutorial";
+  function guideAction() {
+    if (!active || refused) return;
+    if (protectedDay() !== 6) return setup("protected-day", document.querySelector(".policy"), "Choose Sunday", "Protect Sunday so you can test what two overlapping averages reveal about that day.");
+    if (!weekly && session.risk(allDays) >= threshold()) return setup("reset", document.querySelector("main"), "Start with a fresh week", "Earlier answers already make the weekly average unsafe. Reset simulation to clear this session, or close the tutorial to keep it.");
+    if (role() !== "clinician") return setup("role", byId("role"), "Choose the clinician’s agent", "The clinician’s agent has the two request buttons.");
+    promptRequest();
   }
 
-  function placeShortcut() {
-    shortcut.remove();
-    if (index === 1) addShortcut(".days-field", "Go to privacy settings");
-    if (index === 2) addShortcut(".model", "Go to Request average");
-    if (index === 3) addShortcut("#outcome", `Ask about ${requestId()} at the assistant desk`);
-    if (index === 4) addShortcut("#messages", "Go to request flow");
-    if (index === 5) addShortcut(".protocol-controls", `Inspect ${requestId()} in the ledger`);
+  function promptRequest() {
+    const title = weekly ? "Request Monday through Saturday" : "Request the full week";
+    const text = weekly ? "The twin approved the full-week average (" + weekly.sum + "/7 bpm). Use Average Mon to Sat to request the same week without Sunday." : "Select Average the full week. The clinician’s agent will ask the twin for all seven days together.";
+    writeHint(weekly ? "Tutorial · 2 / 2" : "Tutorial · 1 / 2", title, text);
+    mark(byId(weekly ? "quick-six" : "quick-week"), byId("suggestions"));
   }
 
-  function addShortcut(selector, text) {
-    shortcut.textContent = text;
-    document.querySelector(selector).after(shortcut);
+  function showRefusal(result) {
+    refused = result;
+    unmark();
+    shade.remove();
+    byId("suggestions").before(hint);
+    const reason = "Multiply each average by its number of days. Subtract the six-day total from the seven-day total and only Sunday’s reading remains.";
+    writeHint("Tutorial · Result", "Monday to Saturday was refused", reason + " Guessing chance: " + percent(result.risk) + ". Your limit: " + percent(result.limit) + ".");
+    hint.focus({preventScroll:true});
+    hint.scrollIntoView({block:"nearest", behavior:"instant"});
   }
 
-  function onRequest(event) {
-    if (index < 0) return;
-    latest = event.detail;
-    show(3);
-  }
-
-  function onAction(event) {
-    if (index < 0) return;
-    if (event.type === "twin:days" && index === 0) show(1);
-    if (event.type === "twin:policy" && index <= 1) show(2);
-    if (event.type === "twin:explain" && index === 3) show(4);
-    if (event.type === "twin:flow" && index === 4) show(5);
+  function onRequest({detail}) {
+    if (!active || refused) return;
+    if (weekly && !detail.approved && detail.day === "Sunday" && detail.days.join(",") === "0,1,2,3,4,5") return showRefusal(detail);
+    if (detail.approved && detail.day === "Sunday" && detail.days.length === 7) weekly = detail;
+    guideAction();
   }
 
   function onReset() {
-    if (index < 0) return;
-    latest = null;
-    show(0);
+    if (!active) return;
+    weekly = refused = null;
+    guideAction();
   }
 
   function onEscape(event) {
-    if (index < 0 || event.key !== "Escape" || event.defaultPrevented) return;
-    if (event.target.matches("input,select,textarea")) return;
-    closeGuide();
+    if (active && event.key === "Escape" && event.target.tagName !== "SELECT") closeGuide();
   }
 
   function markChoice(event) {
@@ -164,13 +166,10 @@
   dialog.querySelector('[data-guide="start"]').addEventListener("click", begin);
   dialog.querySelector('[data-guide="skip"]').addEventListener("click", dismiss);
   dialog.addEventListener("cancel", event => { event.preventDefault(); dismiss(); });
-  shortcut.addEventListener("click", event => { event.preventDefault(); hint.focus(); hint.scrollIntoView({block: "center"}); });
-  document.querySelector(".model").addEventListener("toggle", event => {
-    if (event.target.open && index >= 0 && index < 2) show(2);
-  });
   document.addEventListener("keydown", onEscape);
   document.addEventListener("twin:request", onRequest);
   document.addEventListener("twin:reset", onReset);
-  for (const action of ["days", "policy", "explain", "flow"]) document.addEventListener("twin:" + action, onAction);
+  document.addEventListener("twin:policy", guideAction);
+  byId("role").addEventListener("change", guideAction);
   if (!hasSeen()) dialog.showModal();
 })();
