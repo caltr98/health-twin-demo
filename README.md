@@ -16,6 +16,8 @@ At a 60% limit, a five-day substitute is permissible after the full week (52.05%
 
 ## What runs
 
+Select **Show privacy formulas** for the selected window and the protected day. Each request highlights its path on the embedded diagram. Use **Pause**, **Next**, or **Replay** to inspect the steps. With reduced motion enabled, use **Next** to advance.
+
 - [Implemented tools and model](implemented/README.md)
 - [Planned implementation and research milestones](planned/README.md)
 - [Proposal including source notes and technical checks](proposal/README.md)
@@ -34,6 +36,10 @@ ChatGPT and Claude Code reviewed [the published app at revision 906c9fa](https:/
 
 A fresh public clone passed all 16 automated tests. The reviews cover the synthetic demonstration under its stated model assumptions. The [research roadmap](planned/README.md) lists the separate cryptography and live-agent evaluations.
 
+A subsequent usability assessor tested the embedded diagram and formula preview in Chrome at widths of 320, 390 and 1280 pixels. The assessor completed keyboard-only requests, followed the approval and refusal paths, checked manual stepping with reduced motion, and changed the protected day before asking about an earlier decision. All three widths had no horizontal overflow. The updated automated suite passes 17 tests.
+
 ## Research and license
+
+Calogero Turco is a member of [Pisa DLT Lab](https://sites.google.com/unipi.it/pisadltlaboratory/team). The lab logo comes from [the lab director’s University of Pisa page](https://pages.di.unipi.it/ricci/) and belongs to the lab.
 
 The seven values are a fixed, invented example, not participant data. The prototype runs a model-based calculation. Its assumptions and limits are in [implemented/](implemented/README.md). Code is released under the [MIT License](LICENSE). References and external works linked from the proposal retain their original terms.

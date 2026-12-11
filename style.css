@@ -15,15 +15,22 @@ button:disabled{cursor:not-allowed;opacity:.55}
 .brand span{margin:0 .45rem;color:var(--green)}
 .source,.scope,footer,.unit,.model-readout,.muted{color:var(--soft)}
 .source,footer{font-size:.85rem}
-.intro{display:flex;align-items:flex-end;justify-content:space-between;padding:clamp(28px,4vw,54px) 0 30px;gap:24px}
+.identity{display:flex;align-items:center;gap:12px}
+.identity h1{font-size:clamp(24px,3vw,34px)}
+.identity p{font-size:.82rem;color:var(--soft)}
+.lab-mark img{display:block;object-fit:contain}
+.top .bar{padding-block:12px}
+.top #reset{flex-shrink:0}
 .kicker{margin:0 0 5px;text-transform:uppercase;letter-spacing:.11em;font:600 .69rem/1.5 var(--mono);color:var(--green)}
 h1,h2,h3,p{margin:0}
 h1,h2,h3{font-family:var(--serif);font-weight:normal;line-height:1.08;letter-spacing:-.04em}
 h1{font-size:clamp(42px,5.8vw,78px)}
 h2{font-size:clamp(26px,3vw,36px)}
 h3{font-size:22px}
-.lede{max-width:64ch;margin-top:12px;color:var(--soft);font-size:1.04rem}
-.scope{text-align:right;font:12px/1.7 var(--mono);flex-shrink:0}
+.outcome:not(:empty){border-left:3px solid var(--green);padding:4px 9px;margin-top:10px;font-size:.88rem}
+.outcome.refused{border-color:var(--red)}
+#flow-link{font-size:.82rem;color:var(--green)}
+main.frame{padding-top:20px;padding-bottom:24px}
 .workbench{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px}
 .panel{min-width:0;background:#fff;border:1px solid var(--line);border-radius:8px;padding:clamp(15px,2.1vw,28px)}
 .unit{font:11px var(--mono)}
@@ -63,7 +70,7 @@ button:hover:not(:disabled){filter:brightness(.93)}
 .entry code,.entry strong{font:600 .78rem var(--mono)}
 .entry strong{text-align:right;color:var(--green)}
 .entry .denied{color:var(--red)}
-.model{margin:15px 0 25px;border-block:1px solid var(--line);padding:12px 0;color:var(--soft);font-size:.87rem}
+.model{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;color:var(--soft);font-size:.87rem}
 .model summary{color:var(--ink);font-weight:600}
 .model p{max-width:86ch;margin:10px 0}
 footer{background:#fff;border-top:1px solid var(--line)}
@@ -71,11 +78,10 @@ footer .bar{min-height:54px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:850px){.workbench{grid-template-columns:1fr}
 .messages{max-height:240px}
-.scope{display:none}
 }
 @media(max-width:480px){.policy{grid-template-columns:1fr}
-.intro{padding-top:22px}
-.unit{display:none}
+.unit{text-align:right;max-width:9ch}
+.identity{gap:7px}.identity p{font-size:.73rem}.lab-mark img{width:32px;height:32px}
 .panel{padding:14px}
 .day-row{gap:2px}
 .day-row button{font-size:.72rem}

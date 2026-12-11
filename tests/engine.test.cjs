@@ -46,6 +46,14 @@ test("after a weekly average, the six-day average reconstructs Sunday exactly", 
   assert.equal(Object.hasOwn(result, "average"), false);
 });
 
+test("the formula preview uses all approved releases without disclosing or recording an answer", () => {
+  const session = openWeek();
+  close(session.preview(week).deviation, 4 * Math.sqrt(6 / 7));
+  assert.deepEqual(session.preview(six), {deviation: 0, risk: 1});
+  close(session.preview(four).risk, session.request(four).risk);
+  assert.deepEqual(session.ledger.map(event => event.days), [week, four]);
+});
+
 test("the strict 50% policy refuses five days and proposes four", () => {
   const session = openWeek();
   close(session.risk(five), 0.5204998778130464);

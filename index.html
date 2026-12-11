@@ -4,20 +4,27 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f6f7f2">
   <title>Health Twin · Disclosure lab</title>
-  <link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
-  <script src="engine.js" defer></script><script src="assistant.js" defer></script><script src="app.js" defer></script>
+  <link rel="icon" href="design/pisa-dlt-lab.png"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="protocol.css">
+  <script src="engine.js" defer></script><script src="assistant.js" defer></script>
+  <script src="formula.js" defer></script><script src="protocol.js" defer></script><script src="app.js" defer></script>
 </head>
 <body>
-<header class="top"><div class="frame bar"><a href="#main" class="brand">Health Twin <span>/</span> Disclosure lab</a><a href="https://github.com/caltr98/health-twin-demo" class="source">Source code ↗</a></div></header>
+<header class="top"><div class="frame bar">
+  <div class="identity"><a class="lab-mark" href="https://sites.google.com/unipi.it/pisadltlaboratory" aria-label="Pisa DLT Lab website"><img src="design/pisa-dlt-lab.png" alt="" width="44" height="44"></a>
+  <div><h1>Health Twin</h1><p>Calogero Turco · Pisa DLT Lab</p></div></div>
+  <button id="reset" type="button" class="secondary">Reset simulation</button>
+</div></header>
 <main id="main" class="frame">
-<section class="intro"><div><p class="kicker">Synthetic wearable study</p><h1>A week of heartbeats.</h1><p class="lede">Choose the days to share. See how one more average changes what a clinician can infer about a protected day.</p></div><div class="scope">7 daily readings<br>Local simulation</div></section>
 <div class="workbench">
 <section class="record panel" aria-labelledby="window-title">
-<div class="panel-top"><div><p class="kicker">Patient’s private wallet</p><h2 id="window-title">Request window</h2></div><span class="unit">Heart rate · bpm</span></div>
+<div class="panel-top"><div><p class="kicker">Patient’s private wallet</p><h2 id="window-title">Request an average</h2></div><span class="unit">Synthetic data · bpm</span></div>
 <div class="plot" id="plot"></div>
 <fieldset class="days-field"><legend>Days to include in the average</legend><div id="days" class="day-row"></div></fieldset>
 <div class="request-row"><span id="selection" class="muted" aria-live="polite"></span><button type="button" class="primary" id="submit-days">Request average <span aria-hidden="true">→</span></button></div>
+<p id="outcome" class="outcome" role="status"></p>
+<a href="#protocol-title" id="flow-link" hidden>View request flow</a>
 <div class="policy"><div><p class="kicker">Patient’s policy</p><h3>Protect a daily reading</h3></div><div class="settings"><label>Protected day<select id="protected-day"></select></label><label>Guessing limit<select id="limit"><option value="0.5">50%</option><option value="0.6">60%</option></select></label></div><p id="prior" class="model-readout" aria-live="polite"></p></div>
+<details class="model"><summary>Show privacy formulas</summary><div id="formula-output"></div></details>
 </section>
 <section class="conversation panel" aria-labelledby="assistant-title">
 <div class="panel-top"><div><p class="kicker">Scripted locally</p><h2 id="assistant-title">Assistant desk</h2></div></div>
@@ -26,8 +33,8 @@
 <div id="suggestions" class="suggestions"></div>
 <form id="chat-form"><label for="command" class="sr">Message the selected assistant</label><input id="command" autocomplete="off" maxlength="160" placeholder="Average Mon through Fri"><button class="send" type="submit" aria-label="Send message">Send</button></form>
 </section></div>
-<section class="audit" aria-labelledby="log-title"><div class="audit-head"><div><p class="kicker">Simulated public ledger</p><h2 id="log-title">Decision log</h2></div><button id="reset" type="button" class="secondary">Reset simulation</button></div>
+<section id="protocol" aria-labelledby="protocol-title"><h2 id="protocol-title" tabindex="-1">Request flow</h2><div id="protocol-view"></div></section>
+<section class="audit" aria-labelledby="log-title"><div class="audit-head"><h2 id="log-title">Simulated public ledger (blockchain)</h2></div>
 <div id="log" aria-live="polite"></div></section>
-<details class="model"><summary>How the privacy check works</summary><p>The app protects one selected daily reading. It estimates the best chance of guessing within ±2 bpm after combining all approved answers. It assumes independent Gaussian days with a known standard deviation of 4 bpm. The selected limit is strict. Changing a policy keeps the earlier answers in the calculation.</p><p>The patient chart and assistant conversation share one browser for this demonstration. Only decisions and requested days appear in the simulated public log. All readings are synthetic. Wallet credentials, cryptographic proofs and a networked blockchain are part of the research design. This browser demo implements the disclosure calculation and scripted agents.</p></details>
-</main><footer><div class="frame bar"><span>Health Twin · Research prototype</span><a href="design/health-twin.svg">Architecture ↗</a></div></footer>
+</main><footer><div class="frame bar"><a href="design/health-twin.drawio" download>Download draw.io diagram</a><a href="https://github.com/caltr98/health-twin-demo">Source code ↗</a></div></footer>
 </body></html>

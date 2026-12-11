@@ -5,7 +5,7 @@ const { days, readings } = TwinEngine;
 const fullNames = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
 const allDays = days.map((_, index) => index);
 const names = indices => indices.map(index => days[index]).join(", ");
-const percent = value => (value * 100).toFixed(1) + "%";
+const {percent, daysLabel} = TwinAssistant;
 const role = () => byId("role").value;
 const protectedDay = () => Number(byId("protected-day").value);
 const threshold = () => Number(byId("limit").value);
@@ -83,7 +83,7 @@ function updateSelection() {
 function updateCurrentRisk() {
   const risk = session.currentRisk();
   const status = risk >= threshold() ? " Earlier releases already reach this limit." : "";
-  byId("prior").textContent = "Current guessing chance for "+fullNames[protectedDay()]+": "+percent(risk)+" within ±2 bpm."+status;
+  byId("prior").textContent = "Current chance of guessing "+fullNames[protectedDay()]+" within ±2 bpm: "+percent(risk)+"."+status;
 }
 
 function logEntry(event) {
@@ -95,7 +95,7 @@ function logEntry(event) {
 
 function updateLog() {
   const events = session.ledger;
-  const empty = element("p","No requests yet. Submit an average to record its decision.","empty");
+  const empty = element("p","No requests yet.","empty");
   byId("log").replaceChildren(...(events.length ? events.map(logEntry).reverse() : [empty]));
 }
 
@@ -103,34 +103,51 @@ function refresh() {
   updateSelection();
   renderPlot();
   updateCurrentRisk();
+  TwinFormula.update(session, selected, protectedDay(), threshold());
   updateLog();
 }
 
 function setPolicy() {
   session.configure(protectedDay(), threshold());
-  say("Patient’s assistant","Protecting "+fullNames[protectedDay()]+" at a strict "+percent(threshold())+" limit. I kept all prior releases.");
+  say("Patient’s assistant","Protecting "+fullNames[protectedDay()]+". Guessing limit: "+percent(threshold())+".");
+  TwinProtocol.policy();
   refresh();
   quickActions();
 }
 
 function runRequest(indices) {
   selected = [...indices];
+  const exact = session.preview(indices).deviation === 0;
   const result = session.request(indices);
-  latest = {result, day:protectedDay(), limit:threshold()};
+  latest = {result, day:protectedDay(), limit:threshold(), exact, id:session.ledger.length};
+  showOutcome();
+  TwinProtocol.request(result);
   say("Clinician’s agent",TwinAssistant.reply(result,latest.day,latest.limit));
   refresh(); quickActions();
 }
 
 function requestSelected() {
-  say("You","Request an average for "+names(selected)+".");
+  say("You","Average for "+daysLabel(selected)+".");
   runRequest(selected);
 }
 
+function decisionLabel() {
+  return "Q"+String(latest.id).padStart(2,"0")+" · "+daysLabel(latest.result.days);
+}
+
+function showOutcome() {
+  const {result, day} = latest;
+  byId("outcome").classList.toggle("refused", !result.approved);
+  const summary = result.approved ? "Approved · "+result.sum+"/"+result.days.length+" bpm" : "Refused · "+percent(result.risk)+" guessing risk for "+fullNames[day];
+  byId("outcome").textContent = decisionLabel()+" · "+summary;
+  byId("flow-link").hidden=false;
+}
+
 function explain() {
-  if (!latest) return say("Patient’s assistant","Ask for an average first. I can then explain the decision.");
-  const {result,day,limit} = latest;
-  const comparison = result.approved ? "below" : "at or above";
-  say("Patient’s assistant","For "+names(result.days)+", the chance of guessing "+fullNames[day]+" within ±2 bpm was "+percent(result.risk)+", "+comparison+" the "+percent(limit)+" limit in force. I counted all previously authorized answers. "+(result.approved?"The agent could receive the average.":"The agent received no average."));
+  if (!latest) return say("Patient’s assistant","Request an average first.");
+  const {result, day, limit, exact} = latest;
+  const risk = exact ? "Sharing this average would reveal "+fullNames[day]+"’s reading exactly." : "Chance of guessing "+fullNames[day]+" within ±2 bpm: "+percent(result.risk)+".";
+  say("Patient’s assistant","Last decision ("+decisionLabel()+"). "+risk+" Your limit then was "+percent(limit)+".");
 }
 
 function applyCommand(parsed) {
@@ -167,7 +184,11 @@ function resetSimulation() {
   session=TwinEngine.create(); selected=[...allDays]; latest=null;
   byId("role").value="clinician"; byId("limit").value="0.5"; byId("protected-day").value="6";
   byId("messages").replaceChildren(); byId("command").value="";
-  say("Clinician’s agent","Ask me for a weekly average, then try Monday through Saturday. I’ll check each request against the patient’s policy.");
+  byId("outcome").textContent=""; byId("outcome").classList.remove("refused");
+  byId("flow-link").hidden=true;
+  document.querySelector(".model").open = false;
+  TwinProtocol.reset();
+  say("Clinician’s agent","Ask for the full week, then for Monday through Saturday.");
   refresh(); quickActions();
 }
 

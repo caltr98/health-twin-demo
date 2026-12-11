@@ -264,29 +264,29 @@
   function approvedReply(result, risk) {
     const label = daysLabel(result.days);
     if (!Number.isFinite(result.average)) return `Approved for ${label}, but no average value was returned. ${risk}`;
-    return `Approved: the exact average for ${label} is ${result.sum}/${result.days.length} bpm (about ${result.average.toFixed(2)} bpm). ${risk}`;
+    return `Approved · ${label}. ${result.sum}/${result.days.length} bpm (about ${result.average.toFixed(2)} bpm). ${risk}`;
   }
 
   function refusedReply(result, risk) {
-    return `Refused: no average is shown for ${daysLabel(result.days)}. ${risk} ${alternativeSentence(result.alternative)}`;
+    return `Refused · ${daysLabel(result.days)}. ${risk} ${alternativeSentence(result.alternative)}`;
   }
 
   function riskSentence(risk, protectedDay, threshold) {
-    const subject = isDay(protectedDay) ? `Inference risk for the protected day (${DAY_NAMES[protectedDay]})` : 'Inference risk';
+    const subject = isDay(protectedDay) ? `Guessing risk for ${DAY_NAMES[protectedDay]}` : 'Guessing risk';
     if (!Number.isFinite(risk)) return `${subject} was not reported.`;
     if (!Number.isFinite(threshold)) return `${subject} is ${percent(risk)}.`;
-    return `${subject} is ${percent(risk)}, ${risk < threshold ? 'below' : 'at or above'} the ${percent(threshold)} threshold.`;
+    return `${subject}: ${percent(risk)}, ${risk < threshold ? 'below' : 'at or above'} your ${percent(threshold)} limit.`;
   }
 
   function alternativeSentence(alternative) {
     const days = Array.isArray(alternative) ? validDays(alternative) : [];
-    if (days.length === 0) return 'No safe alternative within the threshold is available for this request.';
-    return `Safe alternative: average ${daysLabel(days)}.`;
+    if (days.length === 0) return 'No shorter window qualifies.';
+    return `Try ${daysLabel(days)}.`;
   }
 
   function percent(probability) {
     const value = probability * 100;
-    return `${value !== 0 && Math.abs(value) < 1 ? value.toFixed(2) : value.toFixed(1)}%`;
+    return `${Number(value.toFixed(value !== 0 && Math.abs(value) < 1 ? 2 : 1))}%`;
   }
 
   function isDay(day) {
@@ -331,7 +331,7 @@
 
   /* ---------- export ---------- */
 
-  const TwinAssistant = Object.freeze({ parse: parse, reply: reply, help: help });
+  const TwinAssistant = Object.freeze({ parse, reply, help, daysLabel, percent });
   root.TwinAssistant = TwinAssistant;
   if (typeof module === 'object' && module && module.exports) module.exports = TwinAssistant;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

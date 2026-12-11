@@ -55,9 +55,14 @@
     return Math.min(1, 2 * x * Math.exp(-x * x) * erfSeries(x * x) / Math.sqrt(Math.PI));
   }
 
-  function guessingRisk(protectedDay, basis) {
+  function conditionalDeviation(protectedDay, basis) {
     const remaining = residual([protectedDay], basis);
-    return probabilityWithinTolerance(priorStandardDeviation * Math.hypot(...remaining));
+    const deviation = priorStandardDeviation * Math.hypot(...remaining);
+    return deviation < rankEpsilon ? 0 : deviation;
+  }
+
+  function guessingRisk(protectedDay, basis) {
+    return probabilityWithinTolerance(conditionalDeviation(protectedDay, basis));
   }
 
   function daysInMask(mask) {
@@ -95,9 +100,14 @@
       return guessingRisk(this.#protectedDay, this.#basis);
     }
 
-    risk(dayIndices) {
+    preview(dayIndices) {
       const basis = extendedBasis(checkSelection(dayIndices), this.#basis);
-      return guessingRisk(this.#protectedDay, basis);
+      const deviation = conditionalDeviation(this.#protectedDay, basis);
+      return {deviation, risk: probabilityWithinTolerance(deviation)};
+    }
+
+    risk(dayIndices) {
+      return this.preview(dayIndices).risk;
     }
 
     request(dayIndices) {
@@ -127,7 +137,7 @@
     }
   }
 
-  const api = Object.freeze({ days, readings, create: () => new Session() });
+  const api = Object.freeze({ days, readings, priorStandardDeviation, tolerance, create: () => new Session() });
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else globalThis.TwinEngine = api;
 }
