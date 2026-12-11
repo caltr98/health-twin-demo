@@ -4,15 +4,20 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f6f7f2">
   <title>Health Twin · Disclosure lab</title>
-  <link rel="icon" href="design/pisa-dlt-lab.png"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="protocol.css">
+  <script src="theme.js"></script>
+  <link rel="icon" href="design/pisa-dlt-lab.png"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="protocol.css"><link rel="stylesheet" href="guide.css">
   <script src="engine.js" defer></script><script src="assistant.js" defer></script>
-  <script src="formula.js" defer></script><script src="protocol.js" defer></script><script src="app.js" defer></script>
+  <script src="formula.js" defer></script><script src="protocol.js" defer></script><script src="app.js" defer></script><script src="guide.js" defer></script>
 </head>
 <body>
 <header class="top"><div class="frame bar">
   <div class="identity"><a class="lab-mark" href="https://sites.google.com/unipi.it/pisadltlaboratory" aria-label="Pisa DLT Lab website"><img src="design/pisa-dlt-lab.png" alt="" width="44" height="44"></a>
   <div><h1>Health Twin</h1><p>Calogero Turco · Pisa DLT Lab</p></div></div>
-  <button id="reset" type="button" class="secondary">Reset simulation</button>
+  <nav class="header-actions" aria-label="Demo controls">
+    <button id="tutorial-open" type="button" class="secondary" aria-haspopup="dialog">Tutorial</button>
+    <button id="theme-toggle" type="button" class="secondary" aria-pressed="false">Dark mode</button>
+    <button id="reset" type="button" class="secondary">Reset simulation</button>
+  </nav>
 </div></header>
 <main id="main" class="frame">
 <div class="workbench">

@@ -52,21 +52,23 @@ const px = index => 40 + 77 * index;
 const py = bpm => 150 - (bpm - 60) * 10;
 
 function plotMark(value, index) {
-  const color = selected.includes(index) ? "#006451" : "#6f7975";
-  const ring = protectedDay() === index ? '<circle r="10" fill="none" stroke="#88450d" stroke-width="2"/>' : "";
-  return '<g transform="translate('+px(index)+' '+py(value)+')">'+ring+'<circle r="5" fill="'+color+'" stroke="white" stroke-width="2"/><text y="-16" text-anchor="middle" fill="'+color+'" font-size="13">'+value+'</text></g>';
+  const included = selected.includes(index);
+  const color = included ? "var(--accent)" : "var(--soft)";
+  const fill = included ? color : "var(--surface)";
+  const ring = protectedDay() === index ? '<circle r="10" fill="none" stroke="var(--ink)" stroke-width="2"/>' : "";
+  return '<g transform="translate('+px(index)+' '+py(value)+')">'+ring+'<circle r="5" fill="'+fill+'" stroke="'+color+'" stroke-width="2"/><text y="-16" text-anchor="middle" fill="'+color+'" font-size="13">'+value+'</text></g>';
 }
 
 function gridLine(bpm) {
   const y = py(bpm);
-  return '<path d="M32 '+y+' H518" stroke="#c8d6cc" stroke-dasharray="3 4"/><text x="5" y="'+(y+4)+'" font-size="10" fill="#54645e">'+bpm+'</text>';
+  return '<path d="M32 '+y+' H518" stroke="var(--line)" stroke-dasharray="3 4"/><text x="5" y="'+(y+4)+'" font-size="10" fill="var(--soft)">'+bpm+'</text>';
 }
 
 function renderPlot() {
   const points = readings.map((bpm,index) => px(index)+","+py(bpm)).join(" ");
-  const labels = days.map((day,index) => '<text x="'+px(index)+'" y="169" text-anchor="middle" font-size="11" fill="#465952">'+day+'</text>').join("");
+  const labels = days.map((day,index) => '<text x="'+px(index)+'" y="169" text-anchor="middle" font-size="11" fill="var(--soft)">'+day+'</text>').join("");
   const alt = readings.map((v,i)=>days[i]+" "+v+" bpm").join(", ")+". Protected: "+fullNames[protectedDay()]+".";
-  byId("plot").innerHTML = '<svg viewBox="0 0 536 179" role="img" aria-label="'+alt+'" font-family="monospace">'+[60,65,70].map(gridLine).join("")+'<polygon points="40,150 '+points+' 502,150" fill="#d9eae1" opacity=".65"/><polyline points="'+points+'" fill="none" stroke="#006451" stroke-linejoin="round" stroke-width="2.5"/>'+readings.map(plotMark).join("")+labels+'</svg>';
+  byId("plot").innerHTML = '<svg viewBox="0 0 536 179" role="img" aria-label="'+alt+'" font-family="monospace">'+[60,65,70].map(gridLine).join("")+'<polygon points="40,150 '+points+' 502,150" fill="var(--pale)" opacity=".65"/><polyline points="'+points+'" fill="none" stroke="var(--accent)" stroke-linejoin="round" stroke-width="2.5"/>'+readings.map(plotMark).join("")+labels+'</svg>';
 }
 
 function updateDayButton(button,index) {

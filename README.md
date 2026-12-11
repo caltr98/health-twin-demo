@@ -7,7 +7,7 @@ A clinician wants a heart-rate average. The next average may reveal an individua
 ## Reproduce the demo
 
 1. Download the [source ZIP](https://github.com/caltr98/health-twin-demo/archive/refs/heads/main.zip) and extract it, or run `git clone https://github.com/caltr98/health-twin-demo.git`.
-2. Open **index.html** in a current desktop browser. There is no build step, package installation, API key, wallet or network requirement. If your environment requires HTTP, run `python -m http.server 8000` from the extracted directory and open `http://localhost:8000`.
+2. Open **index.html** in a current desktop browser. At the welcome prompt, choose **Start tutorial** for a six-stop tour or **Skip** to go straight to the demo. You can reopen **Tutorial** in the header. There is no build step or package installation. If your environment requires HTTP, run `python -m http.server 8000` from the extracted directory and open `http://localhost:8000`.
 3. Leave Sunday protected and the guessing limit at 50%. Click **Request average** with all seven days selected. The request is approved. The private average is 451/7 ≈ 64.43 bpm and the modeled chance of guessing Sunday within ±2 bpm rises from 38.29% to 41.09%.
 4. Click **Average Mon to Sat**. The second answer would expose Sunday exactly, so the agent refuses. The log shows two decisions, while only the first answer counts toward disclosure. Request the suggested four-day window to obtain a permissible alternative.
 5. Click **Reset simulation** to start over. Select nonconsecutive days with the seven buttons, or ask the clinician’s agent `Average Mon, Wed and Fri`. Switch to the patient’s assistant and enter `Protect Wednesday` or `Why?`. Changing policy retains all earlier releases; reset clears the session.
@@ -15,6 +15,8 @@ A clinician wants a heart-rate average. The next average may reveal an individua
 At a 60% limit, a five-day substitute is permissible after the full week (52.05% guessing chance). At 50%, that window is refused; the four-day substitute yields 45.97%. Counteroffers use subsets of the original request, preferring the greatest number of days that pass. The user chooses whether to request the substitute.
 
 ## What runs
+
+The page follows your device’s light or dark appearance until you choose **Dark mode** in the header. The browser remembers that choice and whether you have seen the welcome prompt. The light theme draws on the [NHS digital guidance on colour](https://service-manual.nhs.uk/design-system/styles/colour). Both themes label decisions in words.
 
 Select **Show privacy formulas** for the selected window and the protected day. Each request highlights its path on the embedded diagram. Use **Pause**, **Next**, or **Replay** to inspect the steps. With reduced motion enabled, use **Next** to advance.
 

@@ -42,6 +42,7 @@
   view.innerHTML = controls + diagram();
   const play = view.querySelector("[data-play]"), next = view.querySelector("[data-next]");
   const status = view.querySelector("output"), rows = [...view.querySelectorAll("li")];
+  const sequence = view.querySelector(".protocol-steps");
   const atEnd = () => position === route.length - 1;
 
   function highlight(row) {
@@ -51,12 +52,24 @@
     row.classList.toggle("protocol-past", route.slice(0, position).includes(step));
   }
 
-  function render() {
-    rows.forEach(highlight);
+  function alignMarker() {
+    const row = rows[route[position] - 1].getBoundingClientRect();
+    if (!row.height) return;
+    sequence.style.setProperty("--marker-y", (row.top - sequence.getBoundingClientRect().top) + "px");
+    sequence.style.setProperty("--marker-height", row.height + "px");
+  }
+
+  function updateControls() {
     status.textContent = eventName + " · Step " + route[position] + " · " + steps[route[position] - 1][0];
     next.disabled = atEnd();
     play.textContent = timer !== null ? "Pause" : atEnd() ? "Replay" : "Play";
     play.hidden = route.length === 1 || (motion.matches && !atEnd());
+  }
+
+  function render() {
+    rows.forEach(highlight);
+    alignMarker();
+    updateControls();
   }
 
   function pause() {
@@ -93,6 +106,8 @@
   play.addEventListener("click", toggle);
   next.addEventListener("click", () => { pause(); advance(); });
   motion.addEventListener("change", () => { pause(); render(); });
+  const layout = new ResizeObserver(alignMarker);
+  rows.forEach(row => layout.observe(row));
   window.TwinProtocol = {
     reset: () => show("Setup", [1, 2]),
     policy: () => show("Policy changed", [2]),
