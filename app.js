@@ -300,7 +300,7 @@ function renderRole() {
 
 function switchView() {
   showAssistant(role() === "patient" ? "clinician" : "patient");
-  if (!document.querySelector(".guide-shade")) byId("window-title").focus();
+  if (!byId("guide-current")) byId("window-title").focus();
 }
 
 function alternativeButton() {

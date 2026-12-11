@@ -1,5 +1,7 @@
 # Approved demo settings
 
+The owner requested a fully lit tutorial with free scrolling. Reveal an offscreen action when its step starts, allow the visitor to navigate away, and use the header’s Back to tutorial button to return.
+
 The owner placed the tutorial’s “Tell your assistant” interaction in the right-hand chat. The patient sends the Sunday and 50% instructions there and reads the confirmation in the same conversation.
 
 The owner requested decision details at the assistant desk. Each request keeps its explanation and any approved aggregate receipt in the corresponding assistant reply. The live formula preview appears at the desk.

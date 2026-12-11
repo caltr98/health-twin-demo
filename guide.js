@@ -17,11 +17,10 @@
     </div>`;
   const ok = hint.querySelector("[data-guide=ok]");
   const close = hint.querySelector("[data-guide=close]");
-  const shade = element("div", "", "guide-shade");
   const arrow = element("span", "", "guide-arrow");
   const announcement = element("p", "", "sr");
   announcement.setAttribute("role", "status");
-  [shade, arrow].forEach(node => node.setAttribute("aria-hidden", "true"));
+  arrow.setAttribute("aria-hidden", "true");
   document.body.append(announcement);
 
   const steps = {
@@ -94,7 +93,7 @@
     stage = null;
     unmark();
     showPatientAction(null);
-    shade.remove(); hint.remove(); announcement.textContent = "";
+    hint.remove(); announcement.textContent = "";
     setLauncher(false); launcher.focus({preventScroll: true});
   }
 
@@ -146,31 +145,33 @@
   }
 
   function spotlight() {
-    document.body.append(shade, arrow);
+    document.body.append(arrow);
     target.classList.add("guide-target");
     target.setAttribute("aria-describedby", "guide-step-text");
     [target, hint, ...evidence].forEach(node => layout.observe(node));
     returnToStep();
   }
 
-  function returnToStep() {
+  function returnToStep(includeHint = false) {
     target.focus({preventScroll:true});
-    revealStep();
+    revealStep(includeHint);
     positionArrow();
   }
 
-  function revealStep() {
-    if (target.closest(".top")) return window.scrollTo({top:0, behavior:"instant"});
-    const nodes = [target, hint, ...evidence].map(node => node.getBoundingClientRect());
-    const top = document.querySelector(".top").getBoundingClientRect().bottom + 12;
-    const first = Math.min(...nodes.map(rect => rect.top));
-    const neededBottom = Math.max(target.getBoundingClientRect().bottom, hint.getBoundingClientRect().bottom);
-    window.scrollBy({top:Math.max(first - top, neededBottom - innerHeight + 12), behavior:"instant"});
+  function revealStep(includeHint) {
+    const rect = target.getBoundingClientRect();
+    const top = target.closest(".top") ? 0 : document.querySelector(".top").getBoundingClientRect().bottom;
+    const hintTop = Math.min(rect.top, hint.getBoundingClientRect().top);
+    if ((includeHint ? hintTop : rect.top) >= top && rect.bottom <= innerHeight) return;
+    window.scrollBy({top:Math.max(hintTop - top - 12, rect.bottom - innerHeight + 12), behavior:"instant"});
   }
 
   function positionArrow() {
     if (!stage || !target) return;
     const rect = target.getBoundingClientRect();
+    const ceiling = target.closest(".top") ? 0 : document.querySelector(".top").getBoundingClientRect().bottom;
+    arrow.hidden = rect.bottom <= ceiling || rect.top >= innerHeight || !target.getClientRects().length;
+    if (arrow.hidden) return;
     const above = rect.left < arrow.offsetWidth + 8;
     arrow.classList.toggle("from-above", above);
     arrow.style.left = (above ? rect.left + rect.width / 2 - arrow.offsetWidth / 2 : rect.left - arrow.offsetWidth - 8) + "px";
@@ -196,57 +197,39 @@
     enter(results[stage]);
   }
 
-  function decisionSummaries() {
-    if (!["weekly", "refusal", "approved"].includes(stage)) return [];
-    return [...byId("decision").querySelectorAll("details > summary")].filter(node => node.checkVisibility());
-  }
-
-  function allowedControl(node) {
+  function isGuidedControl(node) {
     if (patientActions[stage] && byId("chat-form").contains(node)) return true;
-    if (decisionSummaries().some(summary => summary.contains(node))) return true;
-    if (stage === "wallet" && byId("ssi-wallet").contains(node)) return true;
     return [target, close, launcher].some(control => control?.contains(node));
   }
 
-  function blockOutside(event) {
-    if (!stage || allowedControl(event.target)) return;
+  function guardScenarioAction(event) {
+    if (!stage || isGuidedControl(event.target)) return;
+    if (!event.target.closest("#chat-form, #suggestions button, #days, #submit-days, #role, #role-switch, #patient-policy select, #offer button, #reset")) return;
     event.preventDefault();
     event.stopImmediatePropagation();
   }
 
   function onKey(event) {
     if (!stage) return;
-    if (event.repeat && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); return; }
     if (event.key === "Escape") { event.preventDefault(); closeGuide(); return; }
-    if (event.key === "Tab") return cycleFocus(event);
-    if (event.key === "Enter" || event.key === " ") blockOutside(event);
-  }
-
-  function cycleFocus(event) {
-    const walletControls = stage === "wallet" ? byId("ssi-wallet").querySelectorAll("summary, button, a") : [];
-    const visible = [...walletControls].filter(node => node.checkVisibility());
-    const composer = patientActions[stage] ? byId("chat-form").querySelectorAll("input, button") : [];
-    const options = [...new Set([...visible, ...decisionSummaries(), target, ...composer, close, launcher])];
-    const current = options.indexOf(document.activeElement);
-    const direction = event.shiftKey ? -1 : 1;
-    event.preventDefault();
-    options[(current + direction + options.length) % options.length].focus({preventScroll:!patientActions[stage]});
+    if (event.target.matches("select") && event.key !== "Tab" && !event.ctrlKey && !event.metaKey) guardScenarioAction(event);
   }
 
   function advancePatient(expected, next) {
     if (stage === expected) enter(next);
   }
 
-  launcher.addEventListener("click", () => stage ? returnToStep() : begin());
+  launcher.addEventListener("click", () => stage ? returnToStep(true) : begin());
   close.addEventListener("click", closeGuide);
   ok.addEventListener("click", confirm);
-  document.addEventListener("click", blockOutside, true);
-  document.addEventListener("pointerdown", blockOutside, true);
+  document.addEventListener("click", guardScenarioAction, true);
+  document.addEventListener("submit", guardScenarioAction, true);
+  document.addEventListener("pointerdown", event => { if (event.target.matches("select")) guardScenarioAction(event); }, true);
   document.addEventListener("keydown", onKey, true);
   document.addEventListener("twin:reset", () => { if (stage) begin(); });
   document.addEventListener("twin:role", ({detail}) => { if (detail.role === "clinician") handOver(); });
   document.addEventListener("twin:request", onRequest);
-  window.addEventListener("scroll", positionArrow, {passive:true});
+  window.addEventListener("scroll", positionArrow, {capture:true, passive:true});
   window.addEventListener("resize", positionArrow);
   actions.addEventListener("click", event => {
     const button = event.target.closest("button");
